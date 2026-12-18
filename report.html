@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Lost & Found Centre | Flaming Security</title>
+  <meta name="description" content="Report lost items, found property and missing persons to Flaming Security.">
+
+  <link rel="icon" href="assets/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/reports.css">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <nav class="nav">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.png" alt="Flaming Security logo">
+        <span class="brand-text">
+          Flaming Security
+          <span>Serving with Excellence</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="impact.html">Impact</a></li>
+        <li><a href="leadership.html">Leadership</a></li>
+        <li><a href="units.html">Units &amp; KPIs</a></li>
+        <li><a href="operative-registration.html">Operative Registration</a></li>
+        <li><a href="services.html" class="book-badge">Book Us</a></li>
+        <li><a href="contact.html" class="cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+
+  <!-- PAGE INTRO -->
+  <main class="reports-page">
+
+    <section class="reports-hero">
+      <div class="reports-container">
+
+        <div class="reports-eyebrow">
+          <span class="reports-status-dot"></span>
+          FLAMING SECURITY · PROTECTING WHAT MATTERS
+        </div>
+
+        <h1>Lost &amp; Found <em>Centre.</em></h1>
+
+        <p>
+          Have you lost something, found someone else's property,
+          or are you searching for a missing loved one?
+          Submit a report so our team can assist.
+        </p>
+
+        <div class="reports-notice">
+          <strong>Important:</strong>
+          Please provide accurate information. Reports are reviewed
+          by authorised Flaming Security personnel.
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- REPORT FORM -->
+    <section class="reports-section">
+      <div class="reports-container">
+
+        <div class="reports-form-heading">
+          <div class="reports-eyebrow">SUBMISSION FORM</div>
+          <h2>What would you like to <em>report?</em></h2>
+          <p>Select a category below. The relevant form fields will appear.</p>
+        </div>
+
+
+        <form id="lostFoundForm" enctype="multipart/form-data">
+
+          <!-- CATEGORY -->
+          <div class="report-card">
+
+            <div class="report-card-heading">
+              <span class="report-step">01</span>
+              <div>
+                <h3>Select Report Category</h3>
+                <p>Choose the type of report you want to submit.</p>
+              </div>
+            </div>
+
+            <div class="report-field">
+              <label for="category">Report category <span>*</span></label>
+
+              <select id="category" name="category" required>
+                <option value="">Choose a category</option>
+                <option value="lost_item">Lost Item</option>
+                <option value="found_item">Found Item</option>
+                <option value="missing_person_child">Missing Person / Child</option>
+                <option value="missing_parent">Missing Parent</option>
+              </select>
+            </div>
+
+          </div>
+
+
+          <!-- LOST ITEM -->
+          <div class="report-card conditional-fields" id="lostItemFields" hidden>
+
+            <div class="report-card-heading">
+              <span class="report-step">02</span>
+              <div>
+                <h3>Lost Item Details</h3>
+                <p>Describe the item you are looking for.</p>
+              </div>
+            </div>
+
+            <div class="report-grid">
+
+              <div class="report-field">
+                <label for="lostItemName">Item name <span>*</span></label>
+                <input type="text" id="lostItemName" placeholder="e.g. Samsung phone">
+              </div>
+
+              <div class="report-field">
+                <label for="lostItemType">Item type</label>
+                <input type="text" id="lostItemType" placeholder="e.g. Electronics, bag, jewellery">
+              </div>
+
+              <div class="report-field">
+                <label for="lostItemBrand">Brand</label>
+                <input type="text" id="lostItemBrand" placeholder="e.g. Samsung, Apple">
+              </div>
+
+              <div class="report-field">
+                <label for="lostItemColour">Colour</label>
+                <input type="text" id="lostItemColour" placeholder="e.g. Black">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="lostItemMarks">Identifying marks</label>
+                <textarea id="lostItemMarks" rows="2" placeholder="Scratches, stickers, serial number or other identifying features"></textarea>
+              </div>
+
+              <div class="report-field report-full">
+                <label for="lostItemDescription">Describe the lost item <span>*</span></label>
+                <textarea id="lostItemDescription" rows="4" placeholder="Give us a detailed description of the item..." ></textarea>
+              </div>
+
+              <div class="report-field">
+                <label for="lostLocation">Where was it lost?</label>
+                <input type="text" id="lostLocation" placeholder="Location">
+              </div>
+
+              <div class="report-field">
+                <label for="lostDate">Date lost</label>
+                <input type="date" id="lostDate">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="lostItemPhoto">Upload item photo</label>
+                <input type="file" id="lostItemPhoto" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WebP. Maximum size: 5MB.</small>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- FOUND ITEM -->
+          <div class="report-card conditional-fields" id="foundItemFields" hidden>
+
+            <div class="report-card-heading">
+              <span class="report-step">02</span>
+              <div>
+                <h3>Found Item Details</h3>
+                <p>Tell us about the property you found.</p>
+              </div>
+            </div>
+
+            <div class="report-grid">
+
+              <div class="report-field">
+                <label for="foundItemName">Item name <span>*</span></label>
+                <input type="text" id="foundItemName" placeholder="e.g. Wristwatch">
+              </div>
+
+              <div class="report-field">
+                <label for="foundItemType">Item type</label>
+                <input type="text" id="foundItemType" placeholder="e.g. Electronics, clothing">
+              </div>
+
+              <div class="report-field">
+                <label for="foundItemBrand">Brand</label>
+                <input type="text" id="foundItemBrand" placeholder="Brand name">
+              </div>
+
+              <div class="report-field">
+                <label for="foundItemColour">Colour</label>
+                <input type="text" id="foundItemColour" placeholder="Item colour">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="foundItemMarks">Identifying marks</label>
+                <textarea id="foundItemMarks" rows="2" placeholder="Any noticeable marks or identifying features"></textarea>
+              </div>
+
+              <div class="report-field report-full">
+                <label for="foundItemDescription">Describe the found item <span>*</span></label>
+                <textarea id="foundItemDescription" rows="4" placeholder="Describe what you found and its condition..."></textarea>
+              </div>
+
+              <div class="report-field">
+                <label for="foundLocation">Where was it found? <span>*</span></label>
+                <input type="text" id="foundLocation" placeholder="Location where you found it">
+              </div>
+
+              <div class="report-field">
+                <label for="foundDate">Date found</label>
+                <input type="date" id="foundDate">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="foundItemPhoto">Upload item photo</label>
+                <input type="file" id="foundItemPhoto" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WebP. Maximum size: 5MB.</small>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- MISSING PERSON / CHILD -->
+          <div class="report-card conditional-fields" id="missingPersonFields" hidden>
+
+            <div class="report-card-heading">
+              <span class="report-step">02</span>
+              <div>
+                <h3>Missing Person / Child Details</h3>
+                <p>Provide information about the person you are searching for.</p>
+              </div>
+            </div>
+
+            <div class="report-grid">
+
+              <div class="report-field">
+                <label for="personName">Full name <span>*</span></label>
+                <input type="text" id="personName" placeholder="Full name">
+              </div>
+
+              <div class="report-field">
+                <label for="personAge">Age</label>
+                <input type="number" id="personAge" min="0" max="120" placeholder="Age">
+              </div>
+
+              <div class="report-field">
+                <label for="personGender">Gender</label>
+                <select id="personGender">
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+
+              <div class="report-field">
+                <label for="personClothing">Last known clothing</label>
+                <input type="text" id="personClothing" placeholder="What were they wearing?">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="personAppearance">Physical description <span>*</span></label>
+                <textarea id="personAppearance" rows="3" placeholder="Height, complexion, hairstyle, noticeable features, etc."></textarea>
+              </div>
+
+              <div class="report-field">
+                <label for="personLocation">Last seen location <span>*</span></label>
+                <input type="text" id="personLocation" placeholder="Where were they last seen?">
+              </div>
+
+              <div class="report-field">
+                <label for="personDate">Last seen date</label>
+                <input type="date" id="personDate">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="personPhoto">Recent photograph</label>
+                <input type="file" id="personPhoto" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WebP. Maximum size: 5MB.</small>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- MISSING PARENT -->
+          <div class="report-card conditional-fields" id="missingParentFields" hidden>
+
+            <div class="report-card-heading">
+              <span class="report-step">02</span>
+              <div>
+                <h3>Missing Parent Details</h3>
+                <p>Provide information about the parent you are searching for.</p>
+              </div>
+            </div>
+
+            <div class="report-grid">
+
+              <div class="report-field">
+                <label for="parentName">Parent's full name <span>*</span></label>
+                <input type="text" id="parentName" placeholder="Full name">
+              </div>
+
+              <div class="report-field">
+                <label for="parentAge">Age</label>
+                <input type="number" id="parentAge" min="0" max="120" placeholder="Age">
+              </div>
+
+              <div class="report-field">
+                <label for="parentGender">Gender</label>
+                <select id="parentGender">
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+
+              <div class="report-field">
+                <label for="parentClothing">Last known clothing</label>
+                <input type="text" id="parentClothing" placeholder="What were they wearing?">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="parentAppearance">Physical description <span>*</span></label>
+                <textarea id="parentAppearance" rows="3" placeholder="Height, complexion, hairstyle, noticeable features, etc."></textarea>
+              </div>
+
+              <div class="report-field">
+                <label for="parentLocation">Last seen location <span>*</span></label>
+                <input type="text" id="parentLocation" placeholder="Where were they last seen?">
+              </div>
+
+              <div class="report-field">
+                <label for="parentDate">Last seen date</label>
+                <input type="date" id="parentDate">
+              </div>
+
+              <div class="report-field report-full">
+                <label for="parentPhoto">Recent photograph</label>
+                <input type="file" id="parentPhoto" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WebP. Maximum size: 5MB.</small>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- REPORTER INFORMATION -->
+          <div class="report-card" id="reporterFields" hidden>
+
+            <div class="report-card-heading">
+              <span class="report-step">03</span>
+              <div>
+                <h3>Your Contact Information</h3>
+                <p>We need your details so our team can contact you.</p>
+              </div>
+            </div>
+
+            <div class="report-grid">
+
+              <div class="report-field">
+                <label for="reporterName">Your full name <span>*</span></label>
+                <input type="text" id="reporterName" placeholder="Your full name" required>
+              </div>
+
+              <div class="report-field">
+                <label for="reporterPhone">Phone number <span>*</span></label>
+                <input type="tel" id="reporterPhone" placeholder="e.g. 08012345678" required>
+              </div>
+
+              <div class="report-field report-full">
+                <label for="reporterEmail">Email address</label>
+                <input type="email" id="reporterEmail" placeholder="your@email.com">
+              </div>
+
+              <div class="report-field report-full" id="relationshipField" hidden>
+                <label for="relationship">Your relationship to the missing person</label>
+                <select id="relationship">
+                  <option value="">Select relationship</option>
+                  <option value="Parent">Parent</option>
+                  <option value="Child">Child</option>
+                  <option value="Sibling">Sibling</option>
+                  <option value="Spouse">Spouse</option>
+                  <option value="Relative">Other relative</option>
+                  <option value="Friend">Friend</option>
+                  <option value="Guardian">Guardian</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- SUBMISSION -->
+          <div class="report-submit-area" id="submitArea" hidden>
+
+            <div class="report-privacy">
+              Your report will be sent securely to Flaming Security for review.
+              Missing-person information and photographs will not be displayed
+              publicly through this form.
+            </div>
+
+            <div id="reportMessage" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn btn-primary report-submit" id="submitReport">
+              Submit Report
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+
+      <div class="footer-grid">
+
+        <div>
+          <div class="footer-brand">
+            <img src="assets/logo.png" alt="Flaming Security logo">
+            <strong style="color:#fff;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;">
+              Flaming Security
+            </strong>
+          </div>
+
+          <p style="color:rgba(255,255,255,.5);font-size:.88rem;max-width:30ch;">
+            Serving with Excellence · Integrity · Vigilance · Christian Character.
+          </p>
+
+          <div class="social-links">
+            <a href="https://wa.me/2349068549539" class="social-link" aria-label="WhatsApp" target="_blank" rel="noopener">
+              WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Navigate</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="leadership.html">Leadership</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Our Units</h4>
+          <ul>
+            <li>Central Intelligence</li>
+            <li>Advance Team</li>
+            <li>Access Control</li>
+            <li>Ground Control</li>
+            <li>Traffic · Market · Welfare</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Reach Us</h4>
+          <ul>
+            <li><a href="mailto:flamingsecurity@gmail.com">flamingsecurity@gmail.com</a></li>
+            <li>Km 46, Lagos–Ibadan Exp. Way, Mowe, Ogun State</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Flaming Security. All rights reserved.</span>
+        <span>Serving with Excellence · Integrity · Vigilance · Christian Character</span>
+      </div>
+
+    </div>
+  </footer>
+
+
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/main.js"></script>
+<script src="js/reports.js"></script>
+
+</body>
+</html>

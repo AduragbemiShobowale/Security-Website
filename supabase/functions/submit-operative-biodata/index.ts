@@ -1,18 +1,26 @@
-
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://security-website-fawn.vercel.app",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const allowedOrigins = [
+  "https://flamingsecurity.com",
+  "https://www.flamingsecurity.com",
+  "https://security-website-jynx-biodata-expan-flax.vercel.app",
+  "https://security-website-fawn.vercel.app",
+];
 
-const respond = (body: Record<string, unknown>, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
+const getCorsHeaders = (origin: string | null) => {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+
+  if (origin && allowedOrigins.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
+};
 
 async function hashToken(token: string): Promise<string> {
   const data = new TextEncoder().encode(token);
@@ -24,6 +32,18 @@ async function hashToken(token: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin");
+  const corsHeaders = getCorsHeaders(origin);
+
+  const respond = (body: Record<string, unknown>, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+      },
+    });
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -31,6 +51,10 @@ Deno.serve(async (req) => {
   try {
     if (req.method !== "POST") {
       return respond({ error: "Method not allowed." }, 405);
+    }
+
+    if (!origin || !allowedOrigins.includes(origin)) {
+      return respond({ error: "Origin not allowed." }, 403);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -131,7 +155,6 @@ Deno.serve(async (req) => {
 
     const tokenHash = await hashToken(token);
 
-    // Check invitation before uploading anything.
     const { data: invitation, error: invitationError } = await supabase
       .from("biodata_invitations")
       .select("id, operative_id, expires_at, used_at, revoked_at")
@@ -168,7 +191,6 @@ Deno.serve(async (req) => {
       }, 403);
     }
 
-    // Store photograph in the existing private bucket.
     const photoPath =
       `${operative.id}/${crypto.randomUUID()}.${extension}`;
 
@@ -187,7 +209,6 @@ Deno.serve(async (req) => {
       }, 500);
     }
 
-    // Save biodata and welfare separately through the database function.
     const { data: operativeId, error: saveError } = await supabase.rpc(
       "complete_operative_biodata",
       {
@@ -201,7 +222,6 @@ Deno.serve(async (req) => {
     if (saveError) {
       console.error("Biodata and welfare save error:", saveError);
 
-      // Remove uploaded photo if database submission fails.
       const { error: cleanupError } = await supabase.storage
         .from("operative-passports")
         .remove([photoPath]);

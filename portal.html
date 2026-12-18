@@ -6,916 +6,16 @@
 
     <title>Flaming Security | Management Portal</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
 
-    <style>
-        :root {
-            --bg: #0b1020;
-            --sidebar: #101729;
-            --panel: #141c30;
-            --border: #27334b;
-            --text: #f1f5f9;
-            --muted: #9ba9c0;
-            --accent: #e63946;
-            --green: #22c55e;
-            --yellow: #facc15;
-            --blue: #60a5fa;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        button:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-        }
-
-        .login-wrap {
-            max-width: 430px;
-            margin: 70px auto;
-            padding: 20px;
-        }
-
-        .login-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 30px;
-        }
-
-        .login-card h1 {
-            font-size: 23px;
-            margin-bottom: 8px;
-        }
-
-        .login-card > p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 25px;
-        }
-
-        .brand {
-            color: var(--accent);
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 1.5px;
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            font-size: 13px;
-            margin: 15px 0 7px;
-            color: #dbe4f0;
-        }
-
-        input, select {
-            width: 100%;
-            min-width: 0;
-            padding: 12px;
-            border-radius: 7px;
-            border: 1px solid var(--border);
-            background: #0b1223;
-            color: white;
-            outline: none;
-        }
-
-        input:focus, select:focus {
-            border-color: var(--blue);
-        }
-
-        .primary, .secondary, .danger {
-            border: 0;
-            padding: 11px 15px;
-            border-radius: 7px;
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .primary {
-            background: var(--accent);
-            color: white;
-        }
-
-        .secondary {
-            background: #26334b;
-            color: white;
-        }
-
-        .danger {
-            background: #7f1d1d;
-            color: white;
-        }
-
-        .login-card .primary {
-            width: 100%;
-            margin-top: 20px;
-            padding: 13px;
-        }
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 250px;
-            flex-shrink: 0;
-            background: var(--sidebar);
-            border-right: 1px solid var(--border);
-            padding: 25px 15px;
-        }
-
-        .sidebar-brand {
-            font-weight: bold;
-            font-size: 18px;
-            margin: 0 8px 6px;
-        }
-
-        .sidebar-brand span {
-            color: var(--accent);
-        }
-
-        .sidebar-subtitle {
-            color: var(--muted);
-            font-size: 11px;
-            margin: 0 8px 28px;
-        }
-
-        .menu-label {
-            color: var(--muted);
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            margin: 23px 10px 9px;
-        }
-
-        .nav-btn {
-            display: block;
-            width: 100%;
-            text-align: left;
-            padding: 12px 10px;
-            margin: 4px 0;
-            border: 0;
-            border-radius: 7px;
-            background: transparent;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .nav-btn:hover,
-        .nav-btn.active {
-            background: #263047;
-            color: white;
-        }
-
-        .nav-btn.active {
-            border-left: 3px solid var(--accent);
-        }
-
-        .main {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .topbar {
-            min-height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 20px 28px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .topbar h1 {
-            font-size: 21px;
-        }
-
-        .topbar p {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 5px;
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .admin-badge {
-            padding: 9px 12px;
-            border-radius: 20px;
-            background: #263047;
-            font-size: 11px;
-        }
-
-        .menu-toggle {
-            display: none;
-        }
-
-        .content {
-            padding: 28px;
-        }
-
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        .welcome {
-            margin-bottom: 24px;
-        }
-
-        .welcome h2 {
-            font-size: 23px;
-            margin-bottom: 8px;
-        }
-
-        .welcome p, .muted {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 15px;
-            margin-bottom: 24px;
-        }
-
-        .stat-card, .panel {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 20px;
-            min-width: 0;
-        }
-
-        .stat-card p {
-            font-size: 12px;
-            color: var(--muted);
-            margin-bottom: 15px;
-        }
-
-        .stat-card h3 {
-            font-size: 28px;
-        }
-
-        .panel {
-            margin-bottom: 20px;
-        }
-
-        .panel h2, .panel h3 {
-            font-size: 17px;
-            margin-bottom: 8px;
-        }
-
-        .panel-description {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 18px;
-        }
-
-        .quick-actions {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .quick-btn {
-            text-align: left;
-            padding: 17px;
-            background: #19243a;
-            border: 1px solid var(--border);
-            color: white;
-            border-radius: 9px;
-        }
-
-        .quick-btn strong {
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .quick-btn span {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .section-heading {
-            margin-bottom: 20px;
-        }
-
-        .section-heading h2 {
-            font-size: 23px;
-            margin-bottom: 8px;
-        }
-
-        .section-heading p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            margin: 18px 0;
-        }
-
-        .toolbar input, .toolbar select {
-            flex: 1 1 170px;
-        }
-
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            margin-top: 18px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-            font-size: 12px;
-        }
-
-        th, td {
-            padding: 13px 12px;
-            border-bottom: 1px solid var(--border);
-            text-align: left;
-            vertical-align: middle;
-        }
-
-        th {
-            color: var(--muted);
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            background: #111a2c;
-        }
-
-        td {
-            line-height: 1.5;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 5px 8px;
-            border-radius: 20px;
-            font-size: 10px;
-            text-transform: capitalize;
-        }
-
-        .status-approved {
-            background: #14532d;
-            color: #bbf7d0;
-        }
-
-        .status-pending {
-            background: #713f12;
-            color: #fef08a;
-        }
-
-        .status-rejected {
-            background: #7f1d1d;
-            color: #fecaca;
-        }
-
-        .action-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .action-buttons button {
-            padding: 7px 9px;
-            border: 0;
-            border-radius: 5px;
-            color: white;
-            font-size: 11px;
-        }
-
-        .approve-button {
-            background: #166534;
-        }
-
-        .reject-button {
-            background: #991b1b;
-        }
-
-        .invitation-button {
-            background: #1d4ed8;
-            color: white;
-            padding: 7px 9px;
-            border: 0;
-            border-radius: 5px;
-            font-size: 11px;
-        }
-
-        .message {
-            margin-top: 14px;
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        .success-text {
-            color: #86efac;
-        }
-
-        .error-text {
-            color: #fca5a5;
-        }
-
-        .invitation-result {
-            margin-top: 15px;
-            padding: 15px;
-            background: #0b1223;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            overflow-wrap: anywhere;
-        }
-
-        .invitation-result input {
-            margin: 12px 0;
-        }
-
-        /* Biodata viewer */
-        .biodata-viewer {
-            margin-top: 15px;
-            padding: 18px;
-            background: #0b1223;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-        }
-
-        .biodata-viewer-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .biodata-viewer-head h3 {
-            margin: 0;
-            font-size: 1.05rem;
-        }
-
-        .biodata-viewer-body {
-            display: grid;
-            grid-template-columns: 140px minmax(0, 1fr);
-            gap: 18px;
-            align-items: start;
-        }
-
-        .biodata-photo {
-            width: 140px;
-            height: 170px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #141c30;
-        }
-
-        .biodata-viewer > .message {
-            margin-bottom: 12px;
-        }
-
-        .biodata-group {
-            margin-bottom: 16px;
-        }
-
-        .biodata-group h4 {
-            margin: 0 0 8px;
-            font-size: .78rem;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            color: var(--accent);
-        }
-
-        .biodata-list {
-            display: grid;
-            grid-template-columns: minmax(130px, 40%) minmax(0, 1fr);
-            gap: 6px 14px;
-            margin: 0;
-            font-size: .9rem;
-        }
-
-        .biodata-list dt {
-            color: var(--muted);
-        }
-
-        .biodata-list dd {
-            margin: 0;
-            overflow-wrap: anywhere;
-        }
-
-        .view-biodata-button {
-            margin-top: 6px;
-        }
-
-        @media (max-width: 720px) {
-            .biodata-viewer-body {
-                grid-template-columns: 1fr;
-            }
-
-            .biodata-list {
-                grid-template-columns: 1fr;
-                gap: 2px;
-            }
-
-            .biodata-list dd {
-                margin-bottom: 8px;
-            }
-        }
-
-        .scanner-area {
-            max-width: 520px;
-        }
-
-        #reader {
-            width: 100%;
-            max-width: 450px;
-            margin: 20px auto;
-            overflow: hidden;
-            border-radius: 10px;
-        }
-
-        #reader video {
-            max-width: 100%;
-        }
-
-        .result-box {
-            margin-top: 20px;
-            padding: 17px;
-            background: #0b1223;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            overflow-wrap: anywhere;
-        }
-
-        .result-box p {
-            font-size: 13px;
-            line-height: 1.8;
-        }
-
-        #qrCode {
-            margin: 20px 0;
-            padding: 15px;
-            background: white;
-            display: inline-block;
-            min-height: 0;
-            max-width: 100%;
-        }
-
-        #qrCode img, #qrCode canvas {
-            max-width: 100%;
-            height: auto;
-        }
-
-        .manual-form {
-            max-width: 600px;
-        }
-
-        .manual-form button {
-            margin-top: 18px;
-        }
-
-        .footer {
-            padding: 22px;
-            text-align: center;
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        @media (max-width: 1100px) {
-            .stats {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .quick-actions {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 720px) {
-            body {
-                overflow-x: hidden;
-            }
-
-            .layout {
-                display: block;
-                width: 100%;
-            }
-
-            .sidebar {
-                display: none;
-                width: 100%;
-                padding: 16px 14px;
-                border-right: 0;
-                border-bottom: 1px solid var(--border);
-            }
-
-            .sidebar.open {
-                display: block;
-            }
-
-            .menu-toggle {
-                display: inline-block;
-                background: #263047;
-                color: white;
-                border: 0;
-                border-radius: 6px;
-                padding: 10px 12px;
-                min-width: 42px;
-                min-height: 42px;
-            }
-
-            .topbar {
-                display: flex;
-                align-items: flex-start;
-                justify-content: space-between;
-                gap: 10px;
-                padding: 13px 14px;
-                flex-wrap: wrap;
-            }
-
-            .topbar > div:first-child {
-                flex: 1;
-                min-width: 0;
-                align-items: flex-start !important;
-                gap: 9px !important;
-            }
-
-            .topbar h1 {
-                font-size: 16px;
-                line-height: 1.35;
-                overflow-wrap: anywhere;
-            }
-
-            .topbar p {
-                font-size: 11px;
-                line-height: 1.45;
-            }
-
-            .admin-badge {
-                display: none;
-            }
-
-            .top-actions {
-                flex: 0 0 auto;
-                gap: 6px;
-            }
-
-            #refreshAllButton {
-                padding: 10px;
-                min-height: 42px;
-                font-size: 12px;
-            }
-
-            .content {
-                padding: 14px 12px;
-            }
-
-            .welcome {
-                margin-bottom: 17px;
-            }
-
-            .welcome h2,
-            .section-heading h2 {
-                font-size: 20px;
-                line-height: 1.35;
-            }
-
-            .welcome p,
-            .section-heading p {
-                font-size: 12px;
-            }
-
-            .stats {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px;
-                margin-bottom: 16px;
-            }
-
-            .stat-card, .panel {
-                padding: 14px;
-                border-radius: 9px;
-            }
-
-            .stat-card p {
-                font-size: 11px;
-                line-height: 1.4;
-                margin-bottom: 10px;
-            }
-
-            .stat-card h3 {
-                font-size: 24px;
-            }
-
-            .panel {
-                margin-bottom: 14px;
-            }
-
-            .panel h2, .panel h3 {
-                font-size: 16px;
-                line-height: 1.4;
-            }
-
-            .panel-description {
-                font-size: 12px;
-                margin-bottom: 14px;
-            }
-
-            .quick-actions {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 9px;
-                margin-top: 14px;
-            }
-
-            .quick-btn {
-                min-width: 0;
-                padding: 12px 10px;
-                overflow-wrap: anywhere;
-            }
-
-            .quick-btn strong {
-                font-size: 12px;
-                line-height: 1.4;
-                margin-bottom: 6px;
-            }
-
-            .quick-btn span {
-                display: block;
-                font-size: 11px;
-                line-height: 1.45;
-            }
-
-            .toolbar {
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 9px;
-                margin: 14px 0;
-            }
-
-            .toolbar input,
-            .toolbar select,
-            .toolbar button {
-                width: 100%;
-                min-height: 43px;
-                flex: none;
-            }
-
-            input, select {
-                font-size: 16px;
-            }
-
-            .primary, .secondary, .danger {
-                min-height: 42px;
-                padding: 11px 13px;
-            }
-
-            .table-wrapper {
-                margin-top: 13px;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                border-radius: 7px;
-            }
-
-            table {
-                min-width: 620px;
-            }
-
-            th, td {
-                padding: 11px 10px;
-            }
-
-            .action-buttons {
-                min-width: 120px;
-            }
-
-            .action-buttons button {
-                min-height: 34px;
-            }
-
-            .scanner-area {
-                max-width: 100%;
-            }
-
-            #reader {
-                width: 100%;
-                max-width: 100%;
-            }
-
-            #reader video {
-                width: 100% !important;
-                height: auto !important;
-            }
-
-            .result-box {
-                padding: 13px;
-            }
-
-            #qrCode {
-                padding: 10px;
-                max-width: 100%;
-                overflow: hidden;
-            }
-
-            #qrCode canvas, #qrCode img {
-                max-width: 100%;
-                height: auto;
-            }
-
-            .manual-form {
-                max-width: 100%;
-            }
-
-            .footer {
-                padding: 18px 12px;
-                line-height: 1.5;
-            }
-
-            .invitation-result {
-                padding: 12px;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .topbar > div:first-child {
-                width: 100%;
-                flex: 1 1 100%;
-            }
-
-            .top-actions {
-                width: 100%;
-                justify-content: flex-end;
-            }
-
-            .stats {
-                gap: 8px;
-            }
-
-            .stat-card {
-                padding: 11px;
-            }
-
-            .stat-card h3 {
-                font-size: 22px;
-            }
-
-            .quick-actions {
-                gap: 8px;
-            }
-
-            .quick-btn {
-                padding: 11px 9px;
-            }
-        }
-    </style>
+<link rel="stylesheet" href="portal.css">
 </head>
 
 <body>
+
+<!-- ADMIN LOGIN -->
 
 <section id="loginView" class="login-wrap">
     <div class="login-card">
@@ -930,12 +30,16 @@
             <label for="loginPassword">Password</label>
             <input id="loginPassword" type="password" autocomplete="current-password" required>
 
-            <button class="primary" id="loginButton" type="submit">Sign In</button>
+            <button class="primary" id="loginButton" type="submit">
+                Sign In
+            </button>
 
             <p id="loginMessage" class="message" role="status"></p>
         </form>
     </div>
 </section>
+
+<!-- MANAGEMENT PORTAL -->
 
 <div id="portalView" class="layout" hidden>
 
@@ -953,10 +57,13 @@
         <button class="nav-btn" data-section="sessions">📅 Programme Sessions</button>
 
         <div class="menu-label">Reports</div>
+
         <button class="nav-btn" data-section="reports">📊 Attendance Reports</button>
+        <button class="nav-btn" data-section="lostFound">🔎 Lost &amp; Found Management</button>
 
         <div class="menu-label">Account</div>
-        <button class="nav-btn" id="logoutButton" type="button">🚪 Sign Out</button>
+
+        <button class="nav-btn" id="logoutButton">🚪 Sign Out</button>
     </aside>
 
     <main class="main">
@@ -977,6 +84,8 @@
         </header>
 
         <div class="content">
+
+            <!-- OVERVIEW -->
 
             <section id="overview" class="section active">
                 <div class="welcome">
@@ -1052,9 +161,16 @@
                             <strong>📊 Reports</strong>
                             <span>Filter attendance and export an Excel workbook.</span>
                         </button>
+
+                        <button class="quick-btn" data-section="lostFound">
+                            <strong>🔎 Lost &amp; Found</strong>
+                            <span>Review missing persons, lost items and found property reports.</span>
+                        </button>
                     </div>
                 </div>
             </section>
+
+            <!-- OPERATIVES -->
 
             <section id="operatives" class="section">
                 <div class="section-heading">
@@ -1065,39 +181,25 @@
                 <div class="panel">
                     <div class="toolbar">
                         <input id="operativeSearch" type="search" placeholder="Search name, phone or unit">
-
                         <select id="statusFilter">
                             <option value="">All statuses</option>
                             <option value="pending">Pending</option>
                             <option value="approved">Approved</option>
                             <option value="rejected">Rejected</option>
                         </select>
-
                         <button class="secondary" id="refreshOperatives" type="button">Refresh Records</button>
                     </div>
 
                     <p id="operativeMessage" class="message" role="status"></p>
 
-                    <div id="invitationResult" class="invitation-result" hidden>
-                        <h3>Biodata Invitation</h3>
-                        <p id="invitationResultMessage" class="message" role="status"></p>
-
-                        <input id="invitationLink" type="text" readonly aria-label="Biodata invitation link" hidden>
-
-                        <button id="copyInvitationLink" class="secondary" type="button" hidden>
-                            Copy Invitation Link
-                        </button>
-                    </div>
-
-                    <div id="biodataViewer" class="biodata-viewer" hidden>
-                        <div class="biodata-viewer-head">
-                            <h3 id="biodataViewerTitle">Operative Biodata</h3>
-                            <button id="closeBiodataViewer" class="secondary" type="button">Close</button>
-                        </div>
-                        <p id="biodataViewerMessage" class="message" role="status"></p>
-                        <div id="biodataViewerBody" class="biodata-viewer-body" hidden>
-                            <img id="biodataPhoto" class="biodata-photo" alt="Passport photograph" hidden>
-                            <div id="biodataDetails"></div>
+                    <div id="invitationResult" class="result-box" hidden aria-live="polite">
+                        <h3 id="invitationResultTitle">Biodata Invitation</h3>
+                        <p id="invitationResultMessage" class="message"></p>
+                        <div id="invitationLinkWrap" class="invitation-link" hidden>
+                            <label for="invitationLink">Secure biodata link</label>
+                            <input id="invitationLink" type="url" readonly>
+                            <button class="secondary copy-invitation-button"
+                                id="copyInvitationLink" type="button">Copy Link</button>
                         </div>
                     </div>
 
@@ -1121,6 +223,19 @@
                 </div>
             </section>
 
+
+            <div id="biodataModal" class="biodata-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="biodataModalTitle">
+                <div class="biodata-modal-card">
+                    <div class="biodata-modal-header">
+                        <h2 id="biodataModalTitle">Operative Biodata</h2>
+                        <button type="button" class="biodata-close" id="closeBiodataModal">Close</button>
+                    </div>
+                    <div id="biodataContent" class="biodata-loading">Loading biodata...</div>
+                </div>
+            </div>
+
+            <!-- QR GENERATOR -->
+
             <section id="qr" class="section">
                 <div class="section-heading">
                     <h2>QR Code Generator</h2>
@@ -1140,13 +255,15 @@
 
                     <div id="qrResult" class="result-box" hidden>
                         <h3 id="qrOperativeName"></h3>
-                        <div id="qrCode"></div>
+                                                <div id="qrCode"></div>
                         <p id="qrOperativeUnit" class="muted"></p>
                     </div>
 
                     <p id="qrMessage" class="message" role="status"></p>
                 </div>
             </section>
+
+            <!-- QR ATTENDANCE SCANNER -->
 
             <section id="scanner" class="section">
                 <div class="section-heading">
@@ -1175,6 +292,8 @@
                 </div>
             </section>
 
+            <!-- MANUAL ATTENDANCE -->
+
             <section id="manual" class="section">
                 <div class="section-heading">
                     <h2>Manual Attendance</h2>
@@ -1196,11 +315,13 @@
                         <button class="primary" id="markManualButton" type="submit">
                             Mark Attendance
                         </button>
-                    </form>
+                                            </form>
 
                     <p id="manualMessage" class="message" role="status"></p>
                 </div>
             </section>
+
+            <!-- PROGRAMME SESSIONS -->
 
             <section id="sessions" class="section">
                 <div class="section-heading">
@@ -1229,6 +350,8 @@
                 </div>
             </section>
 
+            <!-- REPORTS -->
+
             <section id="reports" class="section">
                 <div class="section-heading">
                     <h2>Attendance Reports</h2>
@@ -1241,7 +364,6 @@
                             <p>All Attendance Records</p>
                             <h3 id="reportTotal">—</h3>
                         </article>
-
                         <article class="stat-card">
                             <p>Filtered Records</p>
                             <h3 id="reportFiltered">—</h3>
@@ -1250,15 +372,12 @@
 
                     <div class="toolbar">
                         <input id="reportSearch" type="search" placeholder="Search operative name">
-
                         <select id="reportUnitFilter">
                             <option value="">All Units</option>
                         </select>
-
                         <select id="reportProgrammeFilter">
                             <option value="">All Sessions</option>
                         </select>
-
                         <button class="secondary" id="refreshReports" type="button">Refresh</button>
                         <button class="primary" id="exportButton" type="button">Export Excel</button>
                     </div>
@@ -1285,6 +404,70 @@
                 </div>
             </section>
 
+            <!-- LOST AND FOUND MANAGEMENT -->
+            <section id="lostFound" class="section">
+                <div class="section-heading">
+                    <h2>Lost &amp; Found Management</h2>
+                    <p>Review public submissions, update report progress, keep internal notes and export records.</p>
+                </div>
+
+                <div class="lf-stat-grid">
+                    <article class="stat-card"><p>Total Reports</p><h3 id="lfTotalCount">—</h3></article>
+                    <article class="stat-card"><p>Pending Review</p><h3 id="lfPendingCount">—</h3></article>
+                    <article class="stat-card"><p>Resolved / Closed</p><h3 id="lfResolvedCount">—</h3></article>
+                </div>
+
+                <div class="panel">
+                    <div class="lf-toolbar">
+                        <input id="lfSearch" type="search" placeholder="Search reference, name, item or reporter">
+                        <select id="lfCategoryFilter">
+                            <option value="">All report types</option>
+                            <option value="lost_item">Lost item</option>
+                            <option value="found_item">Found item</option>
+                            <option value="missing_person_child">Missing person / child</option>
+                            <option value="missing_parent">Missing parent</option>
+                        </select>
+                        <select id="lfStatusFilter">
+                            <option value="">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="under_review">Under review</option>
+                            <option value="published">Published</option>
+                            <option value="found">Found</option>
+                            <option value="returned">Returned</option>
+                            <option value="reunited">Reunited</option>
+                            <option value="closed">Closed</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <button class="secondary" id="refreshLostFound" type="button">Refresh</button>
+                        <button class="primary" id="exportLostFound" type="button">Export Excel</button>
+                    </div>
+                    <p id="lostFoundMessage" class="message" role="status"></p>
+                    <div class="table-wrapper">
+                        <table class="lf-table">
+                            <thead><tr><th>Reference</th><th>Report type</th><th>Subject / Item</th><th>Location</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody id="lostFoundTable"><tr><td colspan="7" class="lf-empty">Open this section to load reports.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel" id="lfDetailsPanel" hidden>
+                    <div class="section-heading">
+                        <h2 id="lfDetailHeading">Report details</h2>
+                        <p>Reporter information and submitted report details. Treat missing-person records as confidential.</p>
+                    </div>
+                    <div id="lfDetailContent" class="lf-detail-grid"></div>
+                    <p class="lf-private-note">Photo previews are intentionally not loaded from the stored URL because report photos use authenticated delivery. Do not make these photos public.</p>
+                    <div class="lf-detail-actions">
+                        <div><label for="lfDetailStatus">Report status</label><select id="lfDetailStatus">
+                            <option value="pending">Pending</option><option value="under_review">Under review</option><option value="published">Published</option><option value="found">Found</option><option value="returned">Returned</option><option value="reunited">Reunited</option><option value="closed">Closed</option><option value="rejected">Rejected</option>
+                        </select></div>
+                        <div><label for="lfAdminNotes">Internal admin notes</label><input id="lfAdminNotes" type="text" maxlength="2000" placeholder="Add an internal note (not visible publicly)"></div>
+                        <button class="primary" id="saveLostFoundUpdate" type="button">Save update</button>
+                    </div>
+                    <p id="lfDetailMessage" class="message" role="status"></p>
+                </div>
+            </section>
+
         </div>
 
         <footer class="footer">
@@ -1297,60 +480,56 @@
 <script>
 "use strict";
 
+// ================================================
+// SUPABASE CONFIGURATION
+// ================================================
+
 const SUPABASE_URL = "https://zhxkwivfvxqrnlfvxcum.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RyxqpWZa4ZjTVbSt5pY8vQ_myKplV7A";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY =
+    "sb_publishable_RyxqpWZa4ZjTVbSt5pY8vQ_myKplV7A";
 
-let currentAdmin = null;
-let allOperatives = [];
-let allProgrammes = [];
-let allSessions = [];
-let allAttendance = [];
-let html5QrCode = null;
-let scannerBusy = false;
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message, type = "error") {
+let currentUser = null;
+let currentAdminRole = null;
+let allOperatives = [];
+let approvedOperatives = [];
+let allProgrammes = [];
+let allAttendance = [];
+
+let scanner = null;
+let scannerRunning = false;
+let scanLocked = false;
+
+const sectionTitles = {
+    overview: "Management Overview",
+    operatives: "Operative Management",
+    qr: "QR Code Generator",
+    scanner: "Scan Attendance",
+    manual: "Manual Attendance",
+    sessions: "Programme Sessions",
+    reports: "Attendance Reports",
+    lostFound: "Lost & Found Management"
+};
+
+$("year").textContent = new Date().getFullYear();
+
+// ================================================
+// COMMON HELPERS
+// ================================================
+
+function setMessage(id, text, type = "") {
     const element = $(id);
     if (!element) return;
 
-    element.textContent = message;
-    element.className = "message";
-
-    if (type === "success") {
-        element.classList.add("success-text");
-    } else if (type === "error") {
-        element.classList.add("error-text");
-    }
-
-    element.style.display = "block";
-}
-
-function clearMessage(id) {
-    const element = $(id);
-    if (!element) return;
-
-    element.textContent = "";
-    element.style.display = "none";
-}
-
-function setButtonLoading(button, loading, text = "Please wait...") {
-    if (!button) return;
-
-    if (loading) {
-        if (!button.dataset.originalText) {
-            button.dataset.originalText = button.textContent;
-        }
-
-        button.disabled = true;
-        button.textContent = text;
-    } else {
-        button.disabled = false;
-        button.textContent = button.dataset.originalText || "Submit";
-        delete button.dataset.originalText;
-    }
+    element.textContent = text;
+    element.className = "message" + (type ? " " + type + "-text" : "");
 }
 
 function escapeHTML(value) {
@@ -1359,61 +538,15 @@ function escapeHTML(value) {
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#039;"
+        "'": "&#39;"
     })[character]);
 }
 
-function formatDate(value) {
-    if (!value) return "—";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "—";
-
-    return date.toLocaleDateString("en-NG", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-    });
-}
-
-function formatTime(value) {
-    if (!value) return "—";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "—";
-
-    return date.toLocaleTimeString("en-NG", {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-}
-
-function getToday() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-}
-
-function getOperativeName(operative) {
-    return [
-        operative.first_name,
-        operative.middle_name,
-        operative.last_name
-    ].filter(Boolean).join(" ") ||
-        operative.full_name ||
-        operative.name ||
-        "Unnamed operative";
-}
-
-function showLogin() {
-    $("loginView").hidden = false;
+function showLogin(message = "") {
     $("portalView").hidden = true;
-    currentAdmin = null;
+    $("loginView").hidden = false;
+    $("loginPassword").value = "";
+    setMessage("loginMessage", message);
 }
 
 function showPortal() {
@@ -1421,50 +554,37 @@ function showPortal() {
     $("portalView").hidden = false;
 }
 
-function navigateTo(sectionId) {
-    const section = $(sectionId);
-    if (!section || !section.classList.contains("section")) return;
+function navigate(sectionId) {
+    if (!$(sectionId)) return;
 
-    document.querySelectorAll(".section").forEach(item => {
-        item.classList.remove("active");
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.toggle("active", section.id === sectionId);
     });
 
-    section.classList.add("active");
-
-    document.querySelectorAll("[data-section]").forEach(button => {
+    document.querySelectorAll(".nav-btn[data-section]").forEach(button => {
         button.classList.toggle(
             "active",
             button.dataset.section === sectionId
         );
     });
 
-    const activeButton = document.querySelector(
-        `[data-section="${sectionId}"].nav-btn`
-    );
-
-    if (activeButton) {
-        $("pageTitle").textContent = activeButton.textContent.trim();
-    } else {
-        const quickButton = document.querySelector(
-            `.quick-btn[data-section="${sectionId}"]`
-        );
-
-        if (quickButton) {
-            $("pageTitle").textContent =
-                quickButton.querySelector("strong")?.textContent || "Management Portal";
-        }
-    }
+    $("pageTitle").textContent =
+        sectionTitles[sectionId] || "Management Portal";
 
     $("sidebar").classList.remove("open");
 
-    if (sectionId === "reports") {
-        renderReports();
+    if (sectionId === "scanner") {
+        updateScannerControls();
+            }
+
+    if (sectionId === "lostFound") {
+        loadLostFoundReports();
     }
 }
 
 document.querySelectorAll("[data-section]").forEach(button => {
     button.addEventListener("click", () => {
-        navigateTo(button.dataset.section);
+        navigate(button.dataset.section);
     });
 });
 
@@ -1472,56 +592,53 @@ $("menuToggle").addEventListener("click", () => {
     $("sidebar").classList.toggle("open");
 });
 
-async function verifyAdmin(user) {
-    if (!user) {
+// ================================================
+// AUTHORIZATION
+// ================================================
+
+
+async function verifyAdmin() {
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+        currentUser = null;
+        currentAdminRole = null;
         showLogin();
         return false;
     }
 
-    const { data, error } = await db
+    const { data: admin, error: adminError } = await db
         .from("admin_users")
-        .select("user_id, role")
-        .eq("user_id", user.id)
+        .select("email, role")
+        .eq("user_id", data.user.id)
         .maybeSingle();
 
-    if (error) {
-        console.error("Admin verification error:", error);
+    if (
+        adminError ||
+        !admin ||
+        !["admin", "super_admin"].includes(admin.role)
+    ) {
+        currentUser = null;
+        currentAdminRole = null;
 
         await db.auth.signOut();
 
-        showLogin();
-
-        showMessage(
-            "loginMessage",
-            "Unable to verify administrator access. Please try again."
+        showLogin(
+            "Access denied. An authorised administrator account is required."
         );
 
         return false;
     }
 
-    if (!data || !["admin", "super_admin"].includes(data.role)) {
-        await db.auth.signOut();
+    currentUser = data.user;
+    currentAdminRole = admin.role;
 
-        showLogin();
-
-        showMessage(
-            "loginMessage",
-            "Access denied. This account is not authorised to access the portal."
-        );
-
-        return false;
-    }
-
-    currentAdmin = {
-        ...user,
-        role: data.role
-    };
-
-    $("adminWelcome").textContent = user.email || "Administrator";
+    $("adminWelcome").textContent =
+        "Welcome, " + (admin.email || "Administrator");
 
     showPortal();
 
-    await loadDashboard();
+    await loadAllData();
 
     return true;
 }
@@ -1529,1267 +646,1881 @@ async function verifyAdmin(user) {
 $("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
 
-    clearMessage("loginMessage");
-
-    const email = $("loginEmail").value.trim();
-    const password = $("loginPassword").value;
     const button = $("loginButton");
 
-    if (!email || !password) {
-        showMessage("loginMessage", "Enter your email address and password.");
-        return;
-    }
-
-    setButtonLoading(button, true, "Signing in...");
+    button.disabled = true;
+    button.textContent = "Verifying access...";
+    setMessage("loginMessage", "");
 
     try {
-        const { data, error } = await db.auth.signInWithPassword({
-            email,
-            password
+        const { error } = await db.auth.signInWithPassword({
+            email: $("loginEmail").value.trim(),
+            password: $("loginPassword").value
         });
 
         if (error) {
-            console.error("Supabase login error:", error);
-            showMessage("loginMessage", "Incorrect email or password.");
+            setMessage(
+                "loginMessage",
+                "Invalid Login Info.",
+                "error"
+            );
             return;
         }
 
-        if (!data.user) {
-            showMessage("loginMessage", "Login could not be completed.");
-            return;
-        }
-
-        await verifyAdmin(data.user);
-
+        await verifyAdmin();
     } catch (error) {
         console.error("Login error:", error);
 
-        showMessage(
+        setMessage(
             "loginMessage",
-            error.message || "Something went wrong while signing in."
+            "Could not connect to the authentication service.",
+            "error"
         );
 
     } finally {
-        setButtonLoading(button, false);
+        button.disabled = false;
+        button.textContent = "Sign In";
     }
 });
 
 async function logout() {
-    try {
-        await stopAttendanceScanner();
-        await db.auth.signOut();
-    } catch (error) {
-        console.error("Logout error:", error);
+    await stopCamera();
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        alert("Could not sign out. Please try again.");
+        return;
     }
 
-    currentAdmin = null;
-    showLogin();
+    currentUser = null;
+    currentAdminRole = null;
+    showLogin("Bye Bye oo");
 }
 
 $("logoutButton").addEventListener("click", logout);
 
-async function initialize() {
-    showLogin();
+// ================================================
+// LOAD ALL PORTAL DATA
+// ================================================
 
-    $("year").textContent = new Date().getFullYear();
+async function loadAllData() {
+    if (!currentUser) return;
 
-    try {
-        const { data, error } = await db.auth.getSession();
-
-        if (error) {
-            console.error("Session restore error:", error);
-            return;
-        }
-
-        if (data?.session?.user) {
-            await verifyAdmin(data.session.user);
-        }
-
-    } catch (error) {
-        console.error("Initialization error:", error);
-        showLogin();
-    }
-}
-
-/* DASHBOARD */
-
-async function loadDashboard() {
-    await Promise.allSettled([
+    await Promise.all([
         loadOperatives(),
         loadProgrammes(),
         loadAttendance()
     ]);
 
-    await loadSessions();
-
-    updateDashboardStats();
+    updateStatistics();
+    populateOperativeDropdowns();
+    updateScannerControls();
 }
 
-/* BIODATA VIEWER
-   operative_biodata: readable by admins. operative_welfare: super admins only (RLS).
-   Passport photos live in the private "operative-passports" bucket; a short-lived
-   signed URL is created for display. */
-
-const biodataLabels = {
-    alternate_phone: "Alternate phone",
-    nationality: "Nationality",
-    local_government_area: "Local government area",
-    occupation: "Occupation",
-    church_name: "Church",
-    parish_or_province: "Parish / province",
-    pastor_name: "Pastor",
-    born_again: "Born again",
-    born_again_since: "Born again since",
-    immersion_baptism: "Water baptism",
-    active_church_worker: "Active church worker",
-    church_department: "Church department",
-    previous_ymr_attendance: "Attended YMR before",
-    previous_fl_service: "Served with Flaming Security before",
-    years_of_service: "Years of service",
-    previous_deployment_area: "Previous deployment area",
-    previous_service_details: "Previous service details",
-    reason_for_joining: "Reason for joining",
-    preferred_deployment_unit: "Preferred unit",
-    accommodation_required: "Accommodation required",
-    accommodation_type: "Accommodation type",
-    accommodation_price: "Accommodation price",
-    accommodation_notes: "Accommodation notes",
-    referee_one_name: "Referee 1",
-    referee_one_phone: "Referee 1 phone",
-    referee_one_relationship_duration: "Known referee 1 for",
-    referee_two_name: "Referee 2",
-    referee_two_phone: "Referee 2 phone",
-    referee_two_relationship_duration: "Known referee 2 for"
-};
-
-const welfareLabels = {
-    next_of_kin_name: "Next of kin",
-    next_of_kin_relationship: "Relationship",
-    next_of_kin_phone: "Next of kin phone",
-    next_of_kin_address: "Next of kin address",
-    blood_group: "Blood group",
-    genotype: "Genotype",
-    medical_condition: "Medical condition",
-    medical_condition_details: "Medical details",
-    allergies: "Allergies",
-    allergy_details: "Allergy details",
-    dietary_restrictions: "Dietary restrictions",
-    other_welfare_information: "Other welfare information"
-};
-
-function formatBiodataValue(value) {
-    if (value === true) return "Yes";
-    if (value === false) return "No";
-    if (Array.isArray(value)) return value.join(", ");
-    return String(value);
-}
-
-function renderBiodataGroup(title, record, labels) {
-    const rows = Object.entries(labels)
-        .filter(([key]) => record[key] !== null && record[key] !== undefined && record[key] !== "")
-        .map(([key, label]) => `
-            <dt>${escapeHTML(label)}</dt>
-            <dd>${escapeHTML(formatBiodataValue(record[key]))}</dd>`)
-        .join("");
-
-    return `
-        <div class="biodata-group">
-            <h4>${escapeHTML(title)}</h4>
-            ${rows ? `<dl class="biodata-list">${rows}</dl>` : '<p class="message">Nothing provided.</p>'}
-        </div>`;
-}
-
-async function showBiodata(operativeId) {
-    const operative = allOperatives.find(item => item.id === operativeId);
-    const viewer = $("biodataViewer");
-    const body = $("biodataViewerBody");
-    const photo = $("biodataPhoto");
-
-    viewer.hidden = false;
-    body.hidden = true;
-    photo.hidden = true;
-    photo.removeAttribute("src");
-    $("biodataDetails").innerHTML = "";
-    $("biodataViewerTitle").textContent =
-        "Biodata — " + (operative ? getOperativeName(operative) : "Operative");
-    showMessage("biodataViewerMessage", "Loading biodata...", "info");
-    viewer.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    const [biodataResult, welfareResult] = await Promise.all([
-        db.from("operative_biodata").select("*").eq("operative_id", operativeId).maybeSingle(),
-        db.from("operative_welfare").select("*").eq("operative_id", operativeId).maybeSingle()
-    ]);
-
-    if (biodataResult.error) {
-        console.error("Biodata load error:", biodataResult.error);
-        showMessage("biodataViewerMessage", "Unable to load biodata.");
-        return;
-    }
-
-    const biodata = biodataResult.data;
-
-    if (!biodata) {
-        showMessage(
-            "biodataViewerMessage",
-            "This operative has not submitted biodata yet. Send them a biodata invitation."
-        );
-        return;
-    }
-
-    let html = renderBiodataGroup("Personal & church", biodata, biodataLabels);
-
-    if (welfareResult.data) {
-        html += renderBiodataGroup("Welfare & medical", welfareResult.data, welfareLabels);
-    } else {
-        html += `
-            <div class="biodata-group">
-                <h4>Welfare &amp; medical</h4>
-                <p class="message">Welfare and medical details are visible to super admins only.</p>
-            </div>`;
-    }
-
-    $("biodataDetails").innerHTML = html;
-    body.hidden = false;
-    showMessage(
-        "biodataViewerMessage",
-        "Submitted " + formatDate(biodata.updated_at || biodata.created_at) + ".",
-        "success"
-    );
-
-    if (biodata.passport_photo_path) {
-        const { data: signed, error: photoError } = await db.storage
-            .from("operative-passports")
-            .createSignedUrl(biodata.passport_photo_path, 300);
-
-        if (photoError || !signed?.signedUrl) {
-            console.warn("Passport photo unavailable:", photoError);
-        } else {
-            photo.src = signed.signedUrl;
-            photo.hidden = false;
-        }
-    }
-}
-
-$("closeBiodataViewer").addEventListener("click", () => {
-    $("biodataViewer").hidden = true;
-});
-
-/* OPERATIVES */
+// ================================================
+// OPERATIVES AND APPROVALS
+// ================================================
 
 async function loadOperatives() {
+    setMessage("operativeMessage", "Loading operative records...");
+
     const { data, error } = await db
         .from("operatives")
-        .select("*, units(name)")
-        .order("created_at", { ascending: false });
+        .select(`
+            id,
+            full_name,
+            phone,
+            registered_at,
+            status,
+            qr_token,
+            units(name)
+        `)
+        .order("registered_at", { ascending: false });
 
     if (error) {
-        console.error("Operatives error:", error);
-        showMessage("operativeMessage", "Unable to load operatives.");
+        console.error("Operative loading error:", error);
+
+        $("operativesTable").innerHTML =
+            '<tr><td colspan="6">Could not load operative records.</td></tr>';
+
+        setMessage(
+            "operativeMessage",
+            "Check database permissions and try again.",
+            "error"
+        );
+
         return;
     }
 
-    // operatives stores unit_id; the rest of the portal reads operative.unit (the name).
-    allOperatives = (data || []).map(operative => ({
-        ...operative,
-        unit: operative.units?.name || operative.unit || ""
-    }));
+    allOperatives = data || [];
+
+    $("invitationResult").hidden = true;
+
+    approvedOperatives = allOperatives.filter(
+        operative => operative.status === "approved"
+    );
 
     renderOperatives();
+    loadQrDropdown();
     populateOperativeDropdowns();
-    populateUnitFilter();
-    updateDashboardStats();
+    updateStatistics();
+
+    setMessage(
+        "operativeMessage",
+        `${allOperatives.length} operative record(s) loaded.`
+    );
 }
 
 function renderOperatives() {
-    const table = $("operativesTable");
+    const search = $("operativeSearch").value.toLowerCase().trim();
+    const statusFilter = $("statusFilter").value;
 
-    const search = $("operativeSearch").value.trim().toLowerCase();
-    const statusFilter = $("statusFilter").value.toLowerCase();
+    const records = allOperatives.filter(operative => {
+        const name = operative.full_name || "";
+        const phone = operative.phone || "";
+        const unit = operative.units?.name || "";
 
-    const filtered = allOperatives.filter(operative => {
-        const name = getOperativeName(operative).toLowerCase();
-        const phone = String(
-            operative.phone || operative.phone_number || ""
-        ).toLowerCase();
-
-        const unit = String(operative.unit || "").toLowerCase();
-        const status = String(operative.status || "").toLowerCase();
-
-        const matchesSearch =
-            name.includes(search) ||
-            phone.includes(search) ||
-            unit.includes(search);
-
-        const matchesStatus =
-            !statusFilter || status === statusFilter;
-
-        return matchesSearch && matchesStatus;
+        return (
+            `${name} ${phone} ${unit}`.toLowerCase().includes(search) &&
+            (!statusFilter || operative.status === statusFilter)
+        );
     });
 
-    if (!filtered.length) {
-        table.innerHTML = `
-            <tr>
-                <td colspan="6">No operatives found.</td>
-            </tr>
-        `;
+    if (!records.length) {
+        $("operativesTable").innerHTML =
+            '<tr><td colspan="6">No matching operative records.</td></tr>';
         return;
     }
 
-    table.innerHTML = filtered.map(operative => {
-        const id = escapeHTML(operative.id);
-        const status = String(operative.status || "pending").toLowerCase();
+    $("operativesTable").innerHTML = records.map(operative => {
+        const status = ["pending", "approved", "rejected"].includes(
+            operative.status
+        ) ? operative.status : "pending";
 
-        let action = "";
+        const date = operative.registered_at
+            ? new Date(operative.registered_at).toLocaleDateString()
+            : "Unknown";
+
+        const viewButton = `
+            <button class="secondary" type="button" data-view-biodata-id="${escapeHTML(operative.id)}">
+                View Biodata
+            </button>`;
+
+        let action = `<div class="action-buttons">${viewButton}</div>`;
 
         if (status === "pending") {
             action = `
                 <div class="action-buttons">
-                    <button class="approve-button"
-                        data-action="approve" data-id="${id}">
-                        Approve
-                    </button>
-
-                    <button class="reject-button"
-                        data-action="reject" data-id="${id}">
-                        Reject
-                    </button>
-                </div>
-            `;
+                    <button class="approve-button" data-action="approve"
+                        data-id="${escapeHTML(operative.id)}">Approve</button>
+                    <button class="reject-button" data-action="reject"
+                        data-id="${escapeHTML(operative.id)}">Reject</button>
+                    ${viewButton}
+                </div>`;
         } else if (status === "approved") {
             action = `
-                <button class="invitation-button"
-                    data-invitation="send" data-id="${id}">
-                    Send Biodata Invitation
-                </button>
-                <button class="secondary view-biodata-button"
-                    data-biodata="view" data-id="${id}">
-                    View Biodata
-                </button>
-            `;
-        } else {
-            action = "Reviewed";
+                <div class="action-buttons">
+                    ${viewButton}
+                    <button class="invite-button" data-invite-id="${escapeHTML(operative.id)}">
+                        Send Biodata Invitation
+                    </button>
+                </div>`;
         }
 
         return `
             <tr>
-                <td>${escapeHTML(getOperativeName(operative))}</td>
-                <td>${escapeHTML(operative.phone || operative.phone_number || "—")}</td>
-                <td>${escapeHTML(operative.unit || "—")}</td>
-                <td>${formatDate(operative.created_at)}</td>
-                <td>
-                    <span class="status-badge status-${escapeHTML(status)}">
-                        ${escapeHTML(status)}
-                    </span>
-                </td>
+                <td>${escapeHTML(operative.full_name)}</td>
+                <td>${escapeHTML(operative.phone)}</td>
+                <td>${escapeHTML(operative.units?.name || "Unknown unit")}</td>
+                <td>${escapeHTML(date)}</td>
+                <td><span class="status-badge status-${status}">
+                    ${escapeHTML(status)}
+                </span></td>
                 <td>${action}</td>
-            </tr>
-        `;
+            </tr>`;
     }).join("");
 }
 
 $("operativeSearch").addEventListener("input", renderOperatives);
 $("statusFilter").addEventListener("change", renderOperatives);
-$("refreshOperatives").addEventListener("click", loadOperatives);
 
-$("operativesTable").addEventListener("click", async event => {
-    const invitationButton = event.target.closest(
-        'button[data-invitation="send"]'
-    );
+function biodataField(label, value) {
+    const display = value === null || value === undefined || value === ""
+        ? "Not provided"
+        : Array.isArray(value) ? value.join(", ") : String(value);
+    return `<div class="biodata-field"><small>${escapeHTML(label)}</small><div>${escapeHTML(display)}</div></div>`;
+}
 
-    if (invitationButton) {
-        await sendBiodataInvitation(invitationButton);
-        return;
-    }
+function biodataSection(title, fields) {
+    return `<section class="biodata-section"><h3>${escapeHTML(title)}</h3><div class="biodata-fields">${fields.join("")}</div></section>`;
+}
+async function openOperativeBiodata(operativeId, button) {
+    const operative = allOperatives.find(item => item.id === operativeId);
+    if (!operative || !currentUser) return;
 
-    const biodataButton = event.target.closest('button[data-biodata="view"]');
-
-    if (biodataButton) {
-        await showBiodata(biodataButton.dataset.id);
-        return;
-    }
-
-    const actionButton = event.target.closest("button[data-action]");
-
-    if (!actionButton) return;
-
-    const operativeId = actionButton.dataset.id;
-    const action = actionButton.dataset.action;
-
-    if (!operativeId || !["approve", "reject"].includes(action)) return;
-
-    const confirmed = confirm(
-        action === "approve"
-            ? "Approve this operative?"
-            : "Reject this application?"
-    );
-
-    if (!confirmed) return;
-
-    setButtonLoading(actionButton, true, "Processing...");
+    const modal = $("biodataModal");
+    const content = $("biodataContent");
+    modal.hidden = false;
+    content.className = "biodata-loading";
+    content.textContent = "Loading biodata...";
+    if (button) button.disabled = true;
 
     try {
-        const { error } = await db
-            .from("operatives")
-            .update({
-                status: action === "approve" ? "approved" : "rejected"
-            })
-            .eq("id", operativeId);
+        const [operativeResult, biodataResult] = await Promise.all([
+            db.from("operatives").select("full_name, phone, email, dob, gender, state, residential_address, experience, experience_details, declaration").eq("id", operativeId).maybeSingle(),
+            db.from("operative_biodata").select("*").eq("operative_id", operativeId).maybeSingle()
+        ]);
 
-        if (error) throw error;
+        if (operativeResult.error) throw operativeResult.error;
+        if (biodataResult.error) throw biodataResult.error;
 
-        if (action === "approve") {
-            const { error: qrError } = await db.functions.invoke(
-                "send-operative-qr",
-                {
-                    body: {
-                        operative_id: operativeId
-                    }
-                }
-            );
+        const person = operativeResult.data;
+        const biodata = biodataResult.data;
 
-            if (qrError) {
-                console.error("QR notification error:", qrError);
+        if (!biodata) {
+            content.className = "biodata-loading";
+            content.textContent = "This operative has not submitted biodata yet.";
+            return;
+        }
+
+        let html = "";
+        if (biodata.passport_photo_path) {
+            const { data: signed, error: photoError } = await db.storage
+                .from("operative-passports")
+                .createSignedUrl(biodata.passport_photo_path, 300);
+            if (!photoError && signed?.signedUrl) {
+                html += `<img class="biodata-photo" src="${escapeHTML(signed.signedUrl)}" alt="${escapeHTML(person?.full_name || operative.full_name)} passport photograph">`;
             }
         }
 
-        showMessage(
-            "operativeMessage",
-            action === "approve"
-                ? "Operative approved successfully."
-                : "Application rejected successfully.",
-            "success"
-        );
+        html += biodataSection("Personal Information", [
+            biodataField("Full name", person?.full_name || operative.full_name),
+            biodataField("Phone", person?.phone || operative.phone),
+            biodataField("Email", person?.email),
+            biodataField("Date of birth", person?.dob),
+            biodataField("Gender", person?.gender),
+            biodataField("State", person?.state),
+            biodataField("Residential address", person?.residential_address),
+            biodataField("Alternate phone", biodata.alternate_phone),
+            biodataField("Local government area", biodata.local_government_area),
+            biodataField("Nationality", biodata.nationality),
+            biodataField("Occupation", biodata.occupation)
+        ]);
 
-        await loadOperatives();
+        html += biodataSection("Church Information", [
+            biodataField("Church", biodata.church_name),
+            biodataField("Parish / Province", biodata.parish_or_province),
+            biodataField("Pastor", biodata.pastor_name),
+            biodataField("Born again", biodata.born_again),
+            biodataField("Born again since", biodata.born_again_since),
+            biodataField("Immersion baptism", biodata.immersion_baptism),
+            biodataField("Active church worker", biodata.active_church_worker),
+            biodataField("Church department", biodata.church_department)
+        ]);
 
+        html += biodataSection("Service & Deployment", [
+            biodataField("Previous YMR attendance", biodata.previous_ymr_attendance),
+            biodataField("Previous Flaming service", biodata.previous_fl_service),
+            biodataField("Years of service", biodata.years_of_service),
+            biodataField("Previous deployment area", biodata.previous_deployment_area),
+            biodataField("Previous service details", biodata.previous_service_details),
+            biodataField("Reason for joining", biodata.reason_for_joining),
+            biodataField("Preferred deployment unit", biodata.preferred_deployment_unit),
+            biodataField("Experience", person?.experience),
+            biodataField("Experience details", person?.experience_details)
+        ]);
+
+        html += biodataSection("Accommodation & Referees", [
+            biodataField("Accommodation required", biodata.accommodation_required === null ? null : biodata.accommodation_required ? "Yes" : "No"),
+            biodataField("Accommodation type", biodata.accommodation_type),
+            biodataField("Accommodation price", biodata.accommodation_price),
+            biodataField("Accommodation notes", biodata.accommodation_notes),
+            biodataField("Referee one", biodata.referee_one_name),
+            biodataField("Referee one phone", biodata.referee_one_phone),
+            biodataField("Referee one relationship / duration", biodata.referee_one_relationship_duration),
+            biodataField("Referee two", biodata.referee_two_name),
+            biodataField("Referee two phone", biodata.referee_two_phone),
+            biodataField("Referee two relationship / duration", biodata.referee_two_relationship_duration),
+            biodataField("Consent to verification", biodata.consent_to_verification ? "Yes" : "No"),
+            biodataField("Information accuracy confirmed", biodata.information_accuracy_confirmed ? "Yes" : "No")
+        ]);
+
+        if (currentAdminRole === "super_admin") {
+            const { data: welfare, error: welfareError } = await db
+                .from("operative_welfare")
+                .select("next_of_kin_name, next_of_kin_relationship, next_of_kin_phone, next_of_kin_address, blood_group, genotype, medical_condition, medical_condition_details, allergies, allergy_details, dietary_restrictions, other_welfare_information, welfare_consent")
+                .eq("operative_id", operativeId)
+                .maybeSingle();
+
+            if (welfareError) throw welfareError;
+
+            if (welfare) {
+                html += biodataSection("Restricted Welfare Information", [
+                    biodataField("Next of kin", welfare.next_of_kin_name),
+                    biodataField("Relationship", welfare.next_of_kin_relationship),
+                    biodataField("Next of kin phone", welfare.next_of_kin_phone),
+                    biodataField("Next of kin address", welfare.next_of_kin_address),
+                    biodataField("Blood group", welfare.blood_group),
+                    biodataField("Genotype", welfare.genotype),
+                    biodataField("Medical condition", welfare.medical_condition ? "Yes" : "No"),
+                    biodataField("Medical condition details", welfare.medical_condition_details),
+                    biodataField("Allergies", welfare.allergies ? "Yes" : "No"),
+                    biodataField("Allergy details", welfare.allergy_details),
+                    biodataField("Dietary restrictions", welfare.dietary_restrictions),
+                    biodataField("Other welfare information", welfare.other_welfare_information),
+                    biodataField("Welfare consent", welfare.welfare_consent ? "Yes" : "No")
+                ]);
+            } else {
+                html += `<section class="biodata-section"><h3>Restricted Welfare Information</h3><p class="biodata-loading">No welfare record submitted.</p></section>`;
+            }
+        }
+
+        content.className = "";
+        content.innerHTML = html;
     } catch (error) {
-        console.error("Operative update error:", error);
-
-        showMessage(
-            "operativeMessage",
-            error.message || "Unable to update operative."
-        );
-
+        console.error("Biodata loading error:", error);
+        content.className = "biodata-loading";
+        content.textContent = "Could not load biodata. Check the administrator permissions and try again.";
     } finally {
-        setButtonLoading(actionButton, false);
+        if (button) button.disabled = false;
     }
-});
-
-/* BIODATA INVITATIONS */
-
-function resetInvitationResult() {
-    $("invitationResult").hidden = true;
-    $("invitationResultMessage").textContent = "";
-    $("invitationLink").value = "";
-    $("invitationLink").hidden = true;
-    $("copyInvitationLink").hidden = true;
 }
 
-async function sendBiodataInvitation(button) {
-    const operativeId = button.dataset.id;
+$("closeBiodataModal").addEventListener("click", () => {
+    $("biodataModal").hidden = true;
+});
 
-    if (!operativeId) return;
+$("biodataModal").addEventListener("click", event => {
+    if (event.target === $("biodataModal")) $("biodataModal").hidden = true;
+});
 
-    resetInvitationResult();
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("biodataModal").hidden) {
+        $("biodataModal").hidden = true;
+    }
+});
+function showInvitationResult(title, message, type = "", invitationUrl = "") {
+    $("invitationResult").hidden = false;
+    $("invitationResultTitle").textContent = title;
+    $("invitationResultMessage").textContent = message;
+    $("invitationResultMessage").className =
+        "message" + (type ? " " + type + "-text" : "");
 
-    const operative = allOperatives.find(
-        item => String(item.id) === String(operativeId)
-    );
+    const linkWrap = $("invitationLinkWrap");
+    linkWrap.hidden = !invitationUrl;
 
-    if (!operative || String(operative.status).toLowerCase() !== "approved") {
-        alert("Only approved operatives can receive biodata invitations.");
-        return;
+    if (invitationUrl) {
+        $("invitationLink").value = invitationUrl;
+    } else {
+        $("invitationLink").value = "";
     }
 
+    $("invitationResult").scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
+async function readFunctionError(functionError) {
+    if (!functionError) return "";
+
+    try {
+        const response = functionError.context;
+        if (response && typeof response.json === "function") {
+            const body = await response.json();
+            if (body?.error) return body.error;
+        }
+    } catch (_) {
+        // Fall back to the SDK error message.
+    }
+
+    return functionError.message || "The invitation request failed.";
+}
+
+async function sendBiodataInvitation(operativeId, button) {
+    const operative = allOperatives.find(item => item.id === operativeId);
+    if (!operative || operative.status !== "approved") return;
+
     const confirmed = confirm(
-        "Send a new biodata invitation to this operative?\n\n" +
-        "Any previous unused invitation will be invalidated."
+        `Create a biodata invitation for ${operative.full_name}?\n\n` +
+        "If an unused invitation already exists, it will be invalidated."
     );
 
     if (!confirmed) return;
 
-    setButtonLoading(button, true, "Sending...");
+    button.disabled = true;
+    button.textContent = "Creating Invitation...";
+    $("invitationResult").hidden = true;
+    setMessage("operativeMessage", "Creating secure biodata invitation...");
 
     try {
         const { data, error } = await db.functions.invoke(
             "send-biodata-invitation",
             {
-                body: {
-                    operative_id: operativeId
-                }
+                body: { operative_id: operativeId }
             }
         );
 
         if (error) {
-            let message = error.message || "Unable to send invitation.";
-
-            try {
-                if (error.context && typeof error.context.json === "function") {
-                    const response = await error.context.json();
-                    message = response.error || response.message || message;
-                }
-            } catch (_) {}
-
-            throw new Error(message);
+            const message = await readFunctionError(error);
+            showInvitationResult(
+                "Invitation Not Created",
+                message,
+                "error"
+            );
+            setMessage("operativeMessage", "Biodata invitation could not be created.", "error");
+            return;
         }
 
-        $("invitationResult").hidden = false;
+        if (!data || data.error) {
+            const message = data?.error || "The server returned an unexpected response.";
+            showInvitationResult("Invitation Not Created", message, "error");
+            setMessage("operativeMessage", "Biodata invitation could not be created.", "error");
+            return;
+        }
 
-        if (data?.preview && data?.invitation_url) {
-            $("invitationResultMessage").textContent =
-                "Email delivery is not configured. Copy this link and share it with the operative. The invitation expires in 48 hours.";
+        if (data.preview === true && data.invitation_url) {
+            const expiry = data.expires_at
+                ? new Date(data.expires_at).toLocaleString()
+                : "48 hours";
 
-            $("invitationResultMessage").className = "message success-text";
+            showInvitationResult(
+                "Invitation Created",
+                `${data.message || "Invitation created."} Email is not configured. Copy and share this secure link manually. Expires: ${expiry}.`,
+                "success",
+                data.invitation_url
+            );
 
-            $("invitationLink").value = data.invitation_url;
-            $("invitationLink").hidden = false;
-            $("copyInvitationLink").hidden = false;
-
+            setMessage(
+                "operativeMessage",
+                "Invitation created. Copy the secure link below and share it with the approved operative.",
+                "success"
+            );
         } else {
-            $("invitationResultMessage").textContent =
-                data?.message || "Invitation sent successfully.";
-
-            $("invitationResultMessage").className = "message success-text";
+            showInvitationResult(
+                "Invitation Email Sent",
+                data.message || "Biodata invitation email sent successfully.",
+                "success"
+            );
+            setMessage(
+                "operativeMessage",
+                "Biodata invitation email sent successfully.",
+                "success"
+            );
         }
-
     } catch (error) {
         console.error("Biodata invitation error:", error);
-
-        $("invitationResult").hidden = false;
-
-        showMessage(
-            "invitationResultMessage",
-            error.message || "Unable to create biodata invitation."
+        showInvitationResult(
+            "Invitation Error",
+            "Could not contact the invitation service. Please try again.",
+            "error"
         );
-
+        setMessage("operativeMessage", "Biodata invitation service is unavailable.", "error");
     } finally {
-        setButtonLoading(button, false);
+        button.disabled = false;
+        button.textContent = "Send Biodata Invitation";
     }
 }
 
 $("copyInvitationLink").addEventListener("click", async () => {
-    const input = $("invitationLink");
-
-    if (!input.value) return;
+    const button = $("copyInvitationLink");
+    const link = $("invitationLink").value;
+    if (!link) return;
 
     try {
-        await navigator.clipboard.writeText(input.value);
-    } catch (_) {
-        input.hidden = false;
-        input.select();
-        document.execCommand("copy");
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(link);
+        } else {
+            $("invitationLink").focus();
+            $("invitationLink").select();
+            const copied = document.execCommand("copy");
+            if (!copied) throw new Error("Clipboard copy failed.");
+        }
+
+        button.textContent = "Copied";
+        setMessage("operativeMessage", "Biodata invitation link copied.", "success");
+    } catch (error) {
+        $("invitationLink").focus();
+        $("invitationLink").select();
+        button.textContent = "Select Link to Copy";
+        setMessage(
+            "operativeMessage",
+            "Select the link above and copy it manually.",
+            "error"
+        );
     }
 
-    $("copyInvitationLink").textContent = "Copied!";
-
     setTimeout(() => {
-        $("copyInvitationLink").textContent = "Copy Invitation Link";
-    }, 2000);
+        button.textContent = "Copy Link";
+    }, 2200);
 });
 
-/* PROGRAMMES AND SESSIONS */
-
-async function loadProgrammes() {
-    const { data, error } = await db
-        .from("programmes")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        console.error("Programmes error:", error);
-
-        showMessage(
-            "scanMessage",
-            "Unable to load programmes: " + error.message
-        );
-
-        showMessage(
-            "sessionsMessage",
-            "Unable to load programmes: " + error.message
-        );
-
+$("operativesTable").addEventListener("click", async event => {
+    const viewButton = event.target.closest("button[data-view-biodata-id]");
+    if (viewButton && currentUser) {
+        await openOperativeBiodata(viewButton.dataset.viewBiodataId, viewButton);
         return;
     }
 
-    allProgrammes = data || [];
+    const invitationButton = event.target.closest("button[data-invite-id]");
+    if (invitationButton && currentUser) {
+        await sendBiodataInvitation(
+            invitationButton.dataset.inviteId,
+            invitationButton
+        );
+        return;
+    }
 
-    const selectors = [
-        $("programmeSelect"),
-        $("manualProgramme"),
-        $("reportProgrammeFilter")
-    ];
+    const button = event.target.closest("button[data-action][data-id]");
+    if (!button || !currentUser) return;
 
-    selectors.forEach(select => {
-        if (!select) return;
+    const operativeId = button.dataset.id;
+    const newStatus = button.dataset.action === "approve"
+        ? "approved"
+        : "rejected";
 
-        const selectedValue = select.value;
-        const firstOption = select.options[0]?.outerHTML ||
-            '<option value="">Select programme</option>';
+    if (!confirm(`Are you sure you want to ${newStatus} this application?`)) {
+        return;
+    }
 
-        select.innerHTML = firstOption;
+    button.disabled = true;
+
+    setMessage("operativeMessage", "Updating application...");
+
+    const { data, error } = await db
+        .from("operatives")
+        .update({ status: newStatus })
+        .eq("id", operativeId)
+        .eq("status", "pending")
+        .select("id");
+
+    if (error) {
+        console.error("Approval update error:", error);
+
+        setMessage(
+            "operativeMessage",
+            "Could not update this application.",
+            "error"
+        );
+
+        button.disabled = false;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        setMessage(
+            "operativeMessage",
+            "The application may already have been reviewed.",
+            "error"
+        );
+
+        await loadOperatives();
+        return;
+    }
+
+    if (newStatus === "approved") {
+        setMessage("operativeMessage", "Approved. Refreshing records...");
+
+        try {
+            const { data: result, error: functionError } =
+                await db.functions.invoke("send-operative-qr", {
+                    body: { operative_id: operativeId }
+                });
+
+            if (functionError || result?.error) {
+                console.warn(
+                    "QR email was not delivered:",
+                    functionError || result
+                );
+
+                setMessage(
+                    "operativeMessage",
+                    "Operative approved. QR email delivery failed or is not configured."
+                );
+            } else {
+                setMessage(
+                    "operativeMessage",
+                    "Operative approved. Email function returned successfully."
+                );
+            }
+        } catch (error) {
+            console.error("QR email function error:", error);
+
+            setMessage(
+                "operativeMessage",
+                "Operative approved, but QR email delivery is unavailable."
+            );
+        }
+    } else {
+        setMessage("operativeMessage", "Application rejected.");
+    }
+
+    await loadOperatives();
+    await loadAttendance();
+});
+// ================================================
+// STATISTICS
+// ================================================
+
+function getTodayRange() {
+    const now = new Date();
+
+    const start = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+
+    const end = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1
+    );
+
+    return {
+        start: start.toISOString(),
+        end: end.toISOString()
+    };
+}
+
+async function updateStatistics() {
+    const { start, end } = getTodayRange();
+
+    const { count, error } = await db
+        .from("attendance")
+        .select("id", { count: "exact", head: true });
+
+    if (error) {
+        console.error("Attendance count error:", error);
+    }
+
+    const { count: today, error: todayError } = await db
+        .from("attendance")
+        .select("id", { count: "exact", head: true })
+        .gte("attendance_time", start)
+        .lt("attendance_time", end);
+
+    if (todayError) {
+        console.error("Today's attendance count error:", todayError);
+    }
+
+    $("totalCount").textContent = allOperatives.length;
+    $("approvedCount").textContent = allOperatives.filter(
+        item => item.status === "approved"
+    ).length;
+
+    $("pendingCount").textContent = allOperatives.filter(
+        item => item.status === "pending"
+    ).length;
+
+    $("rejectedCount").textContent = allOperatives.filter(
+        item => item.status === "rejected"
+    ).length;
+
+    $("attendanceCount").textContent = count ?? "—";
+    $("todayCount").textContent = today ?? "—";
+}
+
+// ================================================
+// PROGRAMME SESSIONS
+// ================================================
+
+function getSessionOrder(programme) {
+    const name = String(programme.name || "");
+    const dayMatch = name.match(/\bday\s*(\d+)\b/i);
+    const shiftMatch = name.match(/\b(morning|afternoon|evening|night)\b/i);
+
+    if (!dayMatch || !shiftMatch) return null;
+
+    const day = Number(dayMatch[1]);
+    if (day < 1 || day > 5) return null;
+
+    const shiftOrder = {
+        morning: 1,
+        afternoon: 2,
+        evening: 3,
+        night: 4
+    };
+
+    return {
+        day,
+        shift: shiftOrder[shiftMatch[1].toLowerCase()] || 99
+    };
+}
+
+async function loadProgrammes() {
+    setMessage("sessionsMessage", "Loading programme sessions...");
+
+    const { data, error } = await db
+        .from("programmes")
+        .select("id, name, programme_date")
+        .like("name", "YMR 2026%")
+        .order("programme_date", { ascending: true })
+        .order("name", { ascending: true });
+
+    if (error) {
+        console.error("Programme loading error:", error);
+        $("sessionsTable").innerHTML = '<tr><td colspan="2">Could not load sessions.</td></tr>';
+        setMessage("sessionsMessage", "Check database permissions.", "error");
+        return;
+    }
+
+    const rows = data || [];
+    allProgrammes = rows
+        .map(programme => ({ ...programme, sessionOrder: getSessionOrder(programme) }))
+        .filter(programme => programme.sessionOrder)
+        .sort((a, b) =>
+            a.sessionOrder.day - b.sessionOrder.day ||
+            a.sessionOrder.shift - b.sessionOrder.shift ||
+            String(a.name).localeCompare(String(b.name))
+        );
+
+    const selects = [$("programmeSelect"), $("manualProgramme")];
+    selects.forEach(select => {
+        const oldValue = select.value;
+        select.innerHTML = '<option value="">Select a session</option>';
 
         allProgrammes.forEach(programme => {
             const option = document.createElement("option");
-
             option.value = programme.id;
-            option.textContent =
-                programme.name ||
-                programme.title ||
-                programme.programme_name ||
-                "Programme";
-
+            option.textContent = programme.name;
             select.appendChild(option);
         });
 
-        select.value = selectedValue;
+        if (allProgrammes.some(item => String(item.id) === String(oldValue))) {
+            select.value = oldValue;
+        }
     });
 
-    $("startScanner").disabled = allProgrammes.length === 0;
-
-    renderReports();
-}
-
-/*
-   The portal uses the programmes table as its session source.
-   There is no separate sessions table in the current database.
-*/
-
-async function loadSessions() {
-    allSessions = allProgrammes || [];
-
-    renderSessions();
-}
-
-function renderSessions() {
-    const table = $("sessionsTable");
-
-    if (!allSessions.length) {
-        table.innerHTML = `
+    $("sessionsTable").innerHTML = allProgrammes.length
+        ? allProgrammes.map(programme => `
             <tr>
-                <td colspan="2">No programme sessions found.</td>
-            </tr>
-        `;
-        return;
-    }
+                <td>${escapeHTML(programme.name)}</td>
+                <td>${escapeHTML(programme.programme_date || "Not set")}</td>
+            </tr>`).join("")
+        : '<tr><td colspan="2">No YMR day/shift sessions found.</td></tr>';
 
-    table.innerHTML = allSessions.map(session => {
-        const name =
-            session.name ||
-            session.title ||
-            session.programme_name ||
-            session.session_name ||
-            session.period ||
-            "Programme Session";
-
-        const date =
-            session.session_date ||
-            session.programme_date ||
-            session.date;
-
-        return `
-            <tr>
-                <td>${escapeHTML(name)}</td>
-                <td>${formatDate(date)}</td>
-            </tr>
-        `;
-    }).join("");
+    populateReportFilters();
+    updateScannerControls();
+    setMessage("sessionsMessage", `${allProgrammes.length} session(s) loaded.`);
 }
 
-$("refreshSessions").addEventListener("click", async () => {
-    const button = $("refreshSessions");
+$("refreshSessions").addEventListener("click", loadProgrammes);
 
-    setButtonLoading(button, true, "Refreshing...");
+// ================================================
+// QR CODE GENERATOR
+// ================================================
 
-    try {
-        await loadProgrammes();
-        await loadSessions();
-    } finally {
-        setButtonLoading(button, false);
-    }
-});
+function loadQrDropdown() {
+    const select = $("qrOperativeSelect");
+    const oldValue = select.value;
 
-function populateOperativeDropdowns() {
-    const selectors = [
-        $("qrOperativeSelect"),
-        $("manualOperative")
-    ];
+    select.innerHTML = '<option value="">Choose an approved operative</option>';
 
-    selectors.forEach(select => {
-        if (!select) return;
-
-        const selectedValue = select.value;
-
-        select.innerHTML = `
-            <option value="">Select operative</option>
-        `;
-
-        allOperatives
-            .filter(operative =>
-                String(operative.status).toLowerCase() === "approved"
-            )
-            .forEach(operative => {
-                const option = document.createElement("option");
-
-                option.value = operative.id;
-                option.textContent = getOperativeName(operative);
-
-                select.appendChild(option);
-            });
-
-        select.value = selectedValue;
-    });
-}
-
-function populateUnitFilter() {
-    const select = $("reportUnitFilter");
-    const selectedValue = select.value;
-
-    const units = [
-        ...new Set(
-            allOperatives
-                .map(operative => operative.unit)
-                .filter(Boolean)
-        )
-    ].sort();
-
-    select.innerHTML = '<option value="">All Units</option>';
-
-    units.forEach(unit => {
+    approvedOperatives.forEach(operative => {
         const option = document.createElement("option");
-        option.value = unit;
-        option.textContent = unit;
+        option.value = operative.id;
+        option.textContent =
+            `${operative.full_name} — ${operative.units?.name || "Unknown unit"}`;
+
         select.appendChild(option);
     });
 
-    select.value = selectedValue;
+    if (approvedOperatives.some(item => item.id === oldValue)) {
+        select.value = oldValue;
+    }
+
+    if (!approvedOperatives.length) {
+        setMessage("qrMessage", "No approved operatives available.");
+    }
 }
 
-/* QR GENERATOR */
-
-$("generateQrButton").addEventListener("click", () => {
-    clearMessage("qrMessage");
-
+$("generateQrButton").addEventListener("click", async () => {
     const operativeId = $("qrOperativeSelect").value;
 
     if (!operativeId) {
-        showMessage("qrMessage", "Select an operative first.");
+        setMessage("qrMessage", "Select an approved operative first.", "error");
         return;
     }
 
-    const operative = allOperatives.find(
-        item => String(item.id) === String(operativeId)
-    );
-
-    if (!operative) {
-        showMessage("qrMessage", "Operative not found.");
+    if (typeof window.QRCode !== "function") {
+        setMessage("qrMessage", "QR library failed to load.", "error");
         return;
     }
 
-    try {
-        $("qrCode").innerHTML = "";
+    const operative = approvedOperatives.find(item => item.id === operativeId);
 
-        $("qrOperativeName").textContent = getOperativeName(operative);
-        $("qrOperativeUnit").textContent = operative.unit || "—";
-
-        const qrValue = String(operative.qr_code || operative.id);
-
-        new QRCode($("qrCode"), {
-            text: qrValue,
-            width: 220,
-            height: 220,
-            correctLevel: QRCode.CorrectLevel.H
-        });
-
-        $("qrResult").hidden = false;
-        $("downloadQrButton").disabled = false;
-
-    } catch (error) {
-        console.error("QR generation error:", error);
-        showMessage("qrMessage", "Unable to generate QR code.");
+    if (!operative || !operative.qr_token) {
+        setMessage("qrMessage", "Could not find a valid QR token.", "error");
+        return;
     }
+
+    $("qrCode").innerHTML = "";
+
+    new QRCode($("qrCode"), {
+        text: operative.qr_token,
+        width: 220,
+        height: 220,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+
+    $("qrOperativeName").textContent = operative.full_name;
+    $("qrOperativeUnit").textContent =
+        "Sub-unit: " + (operative.units?.name || "Unknown unit");
+
+    $("qrResult").hidden = false;
+    $("downloadQrButton").disabled = false;
+
+    setMessage("qrMessage", "QR code generated successfully.", "success");
 });
 
 $("downloadQrButton").addEventListener("click", () => {
     const canvas = $("qrCode").querySelector("canvas");
     const image = $("qrCode").querySelector("img");
 
-    let imageUrl = "";
+    let url = "";
 
     if (canvas) {
-        imageUrl = canvas.toDataURL("image/png");
+        url = canvas.toDataURL("image/png");
     } else if (image) {
-        imageUrl = image.src;
+        url = image.src;
     }
 
-    if (!imageUrl) {
-        showMessage("qrMessage", "Generate a QR code first.");
+    if (!url) {
+        setMessage("qrMessage", "Generate a QR code first.", "error");
         return;
     }
 
     const link = document.createElement("a");
-
-    link.href = imageUrl;
-    link.download = "operative-qr-code.png";
-
+    link.href = url;
+    link.download = "Flaming-Security-QR.png";
+    document.body.appendChild(link);
     link.click();
+    link.remove();
 });
 
-/* ATTENDANCE */
+// ================================================
+// MANUAL ATTENDANCE DROPDOWN
+// ================================================
 
-async function loadAttendance() {
-    const { data, error } = await db
-        .from("attendance")
-        .select("*")
-        .order("attendance_date", { ascending: false });
+function populateOperativeDropdowns() {
+    const select = $("manualOperative");
+    const oldValue = select.value;
 
-    if (error) {
-        console.error("Attendance error:", error);
+    select.innerHTML = '<option value="">Select an approved operative</option>';
 
-        showMessage(
-            "reportMessage",
-            "Unable to load attendance: " + error.message
-        );
+    approvedOperatives.forEach(operative => {
+        const option = document.createElement("option");
 
-        return;
-    }
+        option.value = operative.id;
+        option.textContent =
+            `${operative.full_name} — ${operative.units?.name || "Unknown unit"}`;
 
-    allAttendance = data || [];
-
-    updateDashboardStats();
-    renderReports();
-}
-
-function updateDashboardStats() {
-    const total = allOperatives.length;
-
-    const approved = allOperatives.filter(
-        operative => operative.status === "approved"
-    ).length;
-
-    const pending = allOperatives.filter(
-        operative => operative.status === "pending"
-    ).length;
-
-    const rejected = allOperatives.filter(
-        operative => operative.status === "rejected"
-    ).length;
-
-    const today = getToday();
-
-    const todayAttendance = allAttendance.filter(record => {
-        const date = record.attendance_date || record.created_at || record.date;
-
-        return date && String(date).startsWith(today);
-    }).length;
-
-    $("totalCount").textContent = total;
-    $("approvedCount").textContent = approved;
-    $("pendingCount").textContent = pending;
-    $("rejectedCount").textContent = rejected;
-    $("attendanceCount").textContent = allAttendance.length;
-    $("todayCount").textContent = todayAttendance;
-}
-
-async function recordAttendance(operativeId, programmeId) {
-    const attendanceData = {
-        operative_id: operativeId,
-        programme_id: programmeId,
-        attendance_date: getToday()
-    };
-
-    const { error } = await db
-        .from("attendance")
-        .insert(attendanceData);
-
-    if (error) throw error;
-}
-
-function alreadyMarkedToday(operativeId, programmeId) {
-    return allAttendance.some(record => {
-        const date = record.attendance_date || record.created_at || record.date;
-
-        return String(record.operative_id) === String(operativeId) &&
-            String(record.programme_id) === String(programmeId) &&
-            date &&
-            String(date).startsWith(getToday());
+        select.appendChild(option);
     });
+
+    if (approvedOperatives.some(item => item.id === oldValue)) {
+        select.value = oldValue;
+    }
 }
 
-/* MANUAL ATTENDANCE */
+// ================================================
+// ATTENDANCE SCANNER
+// ================================================
 
-$("manualAttendanceForm").addEventListener("submit", async event => {
-    event.preventDefault();
+function updateScannerControls() {
+    const authorized = Boolean(currentUser);
+    const sessionSelected = Boolean($("programmeSelect").value);
 
-    clearMessage("manualMessage");
+    $("startScanner").disabled =
+        !authorized ||
+        !sessionSelected ||
+        scannerRunning ||
+        scanLocked;
 
-    const operativeId = $("manualOperative").value;
-    const programmeId = $("manualProgramme").value;
+    $("stopScanner").disabled = !scannerRunning;
+}
 
-    if (!operativeId || !programmeId) {
-        showMessage(
-            "manualMessage",
-            "Select an operative and programme."
-        );
-        return;
-    }
+$("programmeSelect").addEventListener("change", () => {
+    updateScannerControls();
 
-    if (alreadyMarkedToday(operativeId, programmeId)) {
-        showMessage(
-            "manualMessage",
-            "This operative has already been marked present today."
-        );
-        return;
-    }
-
-    const button = $("markManualButton");
-
-    setButtonLoading(button, true, "Recording...");
-
-    try {
-        await recordAttendance(operativeId, programmeId);
-
-        showMessage(
-            "manualMessage",
-            "Attendance recorded successfully.",
-            "success"
-        );
-
-        await loadAttendance();
-
-    } catch (error) {
-        console.error("Manual attendance error:", error);
-
-        showMessage(
-            "manualMessage",
-            error.message || "Unable to record attendance."
-        );
-
-    } finally {
-        setButtonLoading(button, false);
-    }
+    setMessage(
+        "scanMessage",
+        $("programmeSelect").value
+            ? "Session selected. Start the camera to scan."
+            : "Select an attendance session first."
+    );
 });
 
-/* QR SCANNER */
-
-async function startAttendanceScanner() {
-    clearMessage("scanMessage");
-
-    const programmeId = $("programmeSelect").value;
-
-    if (!programmeId) {
-        showMessage("scanMessage", "Select a programme first.");
-        return;
-    }
-
-    if (typeof Html5Qrcode === "undefined") {
-        showMessage("scanMessage", "QR scanner library could not be loaded.");
-        return;
-    }
-
-    try {
-        if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode("reader");
+async function stopCamera() {
+    if (scanner && scannerRunning) {
+        try {
+            await scanner.stop();
+        } catch (error) {
+            console.warn("Camera stop error:", error);
         }
+    }
 
-        $("startScanner").disabled = true;
-        $("stopScanner").disabled = false;
+    scannerRunning = false;
+    updateScannerControls();
+}
 
-        await html5QrCode.start(
+$("startScanner").addEventListener("click", async () => {
+    try {
+        setMessage(
+            "scanMessage",
+            "Starting camera. Allow camera access if prompted."
+        );
+
+        await scanner.start(
             { facingMode: "environment" },
             {
                 fps: 10,
-                qrbox: {
-                    width: 250,
-                    height: 250
-                }
+                qrbox: { width: 250, height: 250 }
             },
             async decodedText => {
-                if (scannerBusy) return;
+                if (scanLocked) return;
 
-                scannerBusy = true;
+                scanLocked = true;
+                updateScannerControls();
 
                 try {
-                    await processScannedCode(decodedText, programmeId);
+                    await stopCamera();
+                    await recordAttendance(decodedText.trim(), "qr");
+                } catch (error) {
+                    console.error("Attendance scan error:", error);
+
+                    setMessage(
+                        "scanMessage",
+                        "An error occurred while recording attendance.",
+                        "error"
+                    );
                 } finally {
-                    setTimeout(() => {
-                        scannerBusy = false;
-                    }, 2000);
+                    scanLocked = false;
+                    updateScannerControls();
                 }
             },
             () => {}
         );
 
-    } catch (error) {
-        console.error("Scanner start error:", error);
+        scannerRunning = true;
+        updateScannerControls();
 
-        $("startScanner").disabled = false;
-        $("stopScanner").disabled = true;
-
-        showMessage(
+        setMessage(
             "scanMessage",
-            "Unable to start camera. Check camera permission and try again."
+            "Camera active. Scan an operative's QR code."
+        );
+
+    } catch (error) {
+        console.error("Camera error:", error);
+
+        scannerRunning = false;
+        updateScannerControls();
+
+        setMessage(
+            "scanMessage",
+            "Camera failed. Allow camera access and use HTTPS or localhost.",
+            "error"
         );
     }
-}
+});
 
-async function stopAttendanceScanner() {
-    if (!html5QrCode) return;
+$("stopScanner").addEventListener("click", async () => {
+    await stopCamera();
 
-    try {
-        if (html5QrCode.isScanning) {
-            await html5QrCode.stop();
+    setMessage("scanMessage", "Camera stopped.");
+});
+
+// ================================================
+// RECORD QR OR MANUAL ATTENDANCE
+// ================================================
+
+async function recordAttendance(value, method) {
+    const programmeId = method === "manual"
+        ? $("manualProgramme").value
+        : $("programmeSelect").value;
+
+    if (!programmeId) {
+        const target = method === "manual" ? "manualMessage" : "scanMessage";
+        setMessage(target, "Select a programme session first.", "error");
+        return false;
+    }
+
+    let operative;
+
+    if (method === "manual") {
+        operative = approvedOperatives.find(item => item.id === value);
+
+        if (!operative) {
+            setMessage(
+                "manualMessage",
+                "Select an approved operative.",
+                "error"
+            );
+            return false;
+        }
+    } else {
+        $("attendanceResult").textContent = "Verifying QR code...";
+
+        const { data, error } = await db
+            .from("operatives")
+            .select("id, full_name, status, units(name)")
+            .eq("qr_token", value)
+            .eq("status", "approved")
+            .maybeSingle();
+
+        if (error) {
+            console.error("QR lookup error:", error);
+
+            $("attendanceResult").textContent =
+                "Could not verify the QR code.";
+
+            setMessage("scanMessage", "Attendance was not recorded.", "error");
+            return false;
         }
 
-        $("startScanner").disabled = false;
-        $("stopScanner").disabled = true;
-
-    } catch (error) {
-        console.error("Scanner stop error:", error);
+        operative = data;
     }
-}
-
-async function processScannedCode(decodedText, programmeId) {
-    const operative = allOperatives.find(item =>
-        String(item.id) === String(decodedText) ||
-        String(item.qr_code) === String(decodedText)
-    );
 
     if (!operative) {
-        showMessage("scanMessage", "QR code does not match any operative.");
-        return;
+        $("attendanceResult").textContent =
+            "Invalid QR code or operative not approved.";
+
+        setMessage("scanMessage", "Attendance was not recorded.", "error");
+        return false;
     }
 
-    if (String(operative.status).toLowerCase() !== "approved") {
-        showMessage("scanMessage", "This operative is not approved.");
-        return;
+    const { data: existingMark, error: duplicateCheckError } = await db
+        .from("attendance")
+        .select("id")
+        .eq("operative_id", operative.id)
+        .eq("programme_id", programmeId)
+        .maybeSingle();
+
+    if (duplicateCheckError) {
+        console.error("Attendance duplicate check error:", duplicateCheckError);
+        setMessage(method === "manual" ? "manualMessage" : "scanMessage", "Could not verify whether attendance was already marked. Try again.", "error");
+        return false;
     }
 
-    if (alreadyMarkedToday(operative.id, programmeId)) {
-        showMessage(
-            "scanMessage",
-            `${getOperativeName(operative)} has already been marked present today.`
-        );
-        return;
+    if (existingMark) {
+        const message = `${operative.full_name} already has attendance for this session.`;
+        $("attendanceResult").textContent = message;
+        setMessage("scanMessage", message, "error");
+        setMessage("manualMessage", message, "error");
+        return false;
     }
+
+    const { error: insertError } = await db
+        .from("attendance")
+        .insert({
+            operative_id: operative.id,
+            programme_id: programmeId,
+            marking_method: method,
+            marked_by: currentUser?.id || null
+        });
+
+    if (insertError) {
+        console.error("Attendance insertion error:", insertError);
+
+        if (insertError.code === "23505") {
+            const message =
+                `${operative.full_name} already has attendance for this session.`;
+
+            $("attendanceResult").textContent = message;
+            setMessage("scanMessage", message, "error");
+            setMessage("manualMessage", message, "error");
+        } else {
+            const message = "Attendance could not be saved. Check permissions.";
+
+            $("attendanceResult").textContent = message;
+            setMessage("scanMessage", message, "error");
+            setMessage("manualMessage", message, "error");
+        }
+
+        return false;
+    }
+
+    const programme = allProgrammes.find(item => item.id === programmeId);
+
+    const message =
+        `${operative.full_name} — attendance recorded for ${programme?.name || "selected session"}.`;
+
+    $("attendanceResult").innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.className = "success-text";
+    heading.textContent = "Attendance recorded successfully!";
+
+    const details = [
+        "Operative: " + operative.full_name,
+        "Unit: " + (operative.units?.name || "Unknown unit"),
+        "Session: " + (programme?.name || "Selected session"),
+        "Method: " + method.toUpperCase(),
+        "Time: " + new Date().toLocaleString()
+    ];
+
+    $("attendanceResult").appendChild(heading);
+
+    details.forEach(detail => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = detail;
+        $("attendanceResult").appendChild(paragraph);
+    });
+
+    setMessage("scanMessage", message, "success");
+    setMessage("manualMessage", message, "success");
+
+    await loadAttendance();
+    await updateStatistics();
+
+    return true;
+}
+
+$("manualAttendanceForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = $("markManualButton");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
 
     try {
-        await recordAttendance(operative.id, programmeId);
-
-        $("attendanceResult").innerHTML = `
-            <p class="success-text">
-                <strong>Attendance recorded successfully</strong><br>
-                ${escapeHTML(getOperativeName(operative))}
-            </p>
-        `;
-
-        showMessage(
-            "scanMessage",
-            "Attendance recorded successfully.",
-            "success"
-        );
-
-        await loadAttendance();
-
+        await recordAttendance($("manualOperative").value, "manual");
     } catch (error) {
-        console.error("Attendance recording error:", error);
+        console.error("Manual attendance error:", error);
 
-        showMessage(
-            "scanMessage",
-            error.message || "Unable to record attendance."
+        setMessage(
+            "manualMessage",
+            "An unexpected error occurred.",
+            "error"
         );
+    } finally {
+        button.disabled = false;
+        button.textContent = "Mark Attendance";
     }
-}
+});
 
-$("startScanner").addEventListener("click", startAttendanceScanner);
-$("stopScanner").addEventListener("click", stopAttendanceScanner);
+// ================================================
+// ATTENDANCE REPORTS
+// ================================================
+async function loadAttendance() {
+    setMessage("reportMessage", "Loading attendance records...");
 
-/* REPORTS */
+    const { data, error } = await db
+        .from("attendance")
+        .select(`
+            id,
+            attendance_time,
+            marking_method,
+            operatives(full_name, units(name)),
+            programmes(name, programme_date)
+        `)
+        .order("attendance_time", { ascending: false });
 
-function getReportRows() {
-    const search = $("reportSearch").value.trim().toLowerCase();
-    const unitFilter = $("reportUnitFilter").value;
-    const programmeFilter = $("reportProgrammeFilter").value;
-
-    return allAttendance.map(record => {
-        const operative = allOperatives.find(
-            item => String(item.id) === String(record.operative_id)
-        );
-
-        const programme = allProgrammes.find(
-            item => String(item.id) === String(record.programme_id)
-        );
-
-        return {
-            record,
-            operative,
-            operativeName: operative
-                ? getOperativeName(operative)
-                : "Unknown operative",
-            unit: operative?.unit || "—",
-            programmeName:
-                programme?.name ||
-                programme?.title ||
-                programme?.programme_name ||
-                "—"
-        };
-    }).filter(item => {
-        const matchesSearch =
-            item.operativeName.toLowerCase().includes(search);
-
-        const matchesUnit =
-            !unitFilter || item.unit === unitFilter;
-
-        const matchesProgramme =
-            !programmeFilter ||
-            String(item.record.programme_id) === String(programmeFilter);
-
-        return matchesSearch && matchesUnit && matchesProgramme;
-    });
-}
-
-function renderReports() {
-    const table = $("attendanceTable");
-
-    const rows = getReportRows();
-
-    $("reportTotal").textContent = allAttendance.length;
-    $("reportFiltered").textContent = rows.length;
-
-    if (!rows.length) {
-        table.innerHTML = `
-            <tr>
-                <td colspan="6">No attendance records found.</td>
-            </tr>
-        `;
+    if (error) {
+        console.error("Attendance loading error:", error);
+        $("attendanceTable").innerHTML =
+            '<tr><td colspan="6">Could not load attendance records.</td></tr>';
+        setMessage("reportMessage", "Could not load attendance records.", "error");
         return;
     }
 
-    table.innerHTML = rows.map(item => {
-        const record = item.record;
+    allAttendance = data || [];
+    populateReportFilters();
+    renderAttendance();
 
-        const attendanceDate =
-            record.attendance_date ||
-            record.created_at ||
-            record.date;
-
-        const attendanceTime =
-            record.attendance_time ||
-            record.created_at;
-
-        const method =
-            record.method ||
-            record.attendance_method ||
-            record.source ||
-            "—";
-
-        return `
-            <tr>
-                <td>${escapeHTML(item.operativeName)}</td>
-                <td>${escapeHTML(item.unit)}</td>
-                <td>${escapeHTML(item.programmeName)}</td>
-                <td>${formatDate(attendanceDate)}</td>
-                <td>${formatTime(attendanceTime)}</td>
-                <td>${escapeHTML(method)}</td>
-            </tr>
-        `;
-    }).join("");
+    setMessage("reportMessage", `${allAttendance.length} attendance record(s) loaded.`);
 }
 
-$("reportSearch").addEventListener("input", renderReports);
-$("reportUnitFilter").addEventListener("change", renderReports);
-$("reportProgrammeFilter").addEventListener("change", renderReports);
+function populateReportFilters() {
+    const selectedUnit = $("reportUnitFilter").value;
+    const selectedProgramme = $("reportProgrammeFilter").value;
+
+    const units = new Set();
+    const programmes = new Set();
+
+    allAttendance.forEach(record => {
+        if (record.operatives?.units?.name) units.add(record.operatives.units.name);
+        if (record.programmes?.name) programmes.add(record.programmes.name);
+    });
+
+    $("reportUnitFilter").innerHTML = '<option value="">All Units</option>';
+
+    [...units].sort().forEach(unit => {
+        const option = document.createElement("option");
+        option.value = unit;
+        option.textContent = unit;
+        $("reportUnitFilter").appendChild(option);
+    });
+
+    $("reportProgrammeFilter").innerHTML =
+        '<option value="">All Sessions</option>';
+
+    [...programmes].sort().forEach(programme => {
+        const option = document.createElement("option");
+        option.value = programme;
+        option.textContent = programme;
+        $("reportProgrammeFilter").appendChild(option);
+    });
+
+    $("reportUnitFilter").value = selectedUnit;
+    $("reportProgrammeFilter").value = selectedProgramme;
+}
+
+function getFilteredAttendance() {
+    const search = $("reportSearch").value.toLowerCase().trim();
+    const unit = $("reportUnitFilter").value;
+    const programme = $("reportProgrammeFilter").value;
+
+    return allAttendance.filter(record => {
+        const name = record.operatives?.full_name || "";
+        const unitName = record.operatives?.units?.name || "";
+        const programmeName = record.programmes?.name || "";
+
+        return (
+            name.toLowerCase().includes(search) &&
+            (!unit || unitName === unit) &&
+            (!programme || programmeName === programme)
+        );
+    });
+}
+function renderAttendance() {
+    const records = getFilteredAttendance();
+
+    $("reportTotal").textContent = allAttendance.length;
+    $("reportFiltered").textContent = records.length;
+
+    if (!records.length) {
+        $("attendanceTable").innerHTML =
+            '<tr><td colspan="6">No matching attendance records.</td></tr>';
+        return;
+    }
+
+    $("attendanceTable").innerHTML = records.map(record => `
+        <tr>
+            <td>${escapeHTML(record.operatives?.full_name || "Unknown operative")}</td>
+            <td>${escapeHTML(record.operatives?.units?.name || "Unknown unit")}</td>
+            <td>${escapeHTML(record.programmes?.name || "Unknown programme")}</td>
+            <td>${escapeHTML(record.programmes?.programme_date || "")}</td>
+            <td>${escapeHTML(record.attendance_time ? new Date(record.attendance_time).toLocaleString() : "N/A")}</td>
+            <td>${escapeHTML(record.marking_method || "N/A")}</td>
+        </tr>
+    `).join("");
+}
+
+$("reportSearch").addEventListener("input", renderAttendance);
+$("reportUnitFilter").addEventListener("change", renderAttendance);
+$("reportProgrammeFilter").addEventListener("change", renderAttendance);
 
 $("refreshReports").addEventListener("click", async () => {
     await loadAttendance();
-    renderReports();
+    await updateStatistics();
 });
 
-/* EXCEL EXPORT */
+// ================================================
+// EXCEL EXPORT
+// ================================================
 
-function exportAttendance() {
-    if (typeof XLSX === "undefined") {
-        showMessage(
-            "reportMessage",
-            "Excel export library could not be loaded."
-        );
-        return;
-    }
+async function loadExcelJS() {
+    if (window.ExcelJS) return window.ExcelJS;
 
-    const rows = getReportRows();
-
-    if (!rows.length) {
-        showMessage(
-            "reportMessage",
-            "There are no attendance records to export."
-        );
-        return;
-    }
-
-    const exportRows = rows.map(item => {
-        const record = item.record;
-
-        return {
-            "Operative Name": item.operativeName,
-            "Unit": item.unit,
-            "Programme": item.programmeName,
-            "Programme Date": formatDate(
-                record.attendance_date || record.created_at || record.date
-            ),
-            "Attendance Time": formatTime(
-                record.attendance_time || record.created_at
-            ),
-            "Method": record.method ||
-                record.attendance_method ||
-                record.source ||
-                "—"
-        };
+    await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
     });
 
-    const worksheet = XLSX.utils.json_to_sheet(exportRows);
-    const workbook = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "Attendance"
-    );
-
-    XLSX.writeFile(
-        workbook,
-        `YMR-2026-Attendance-${getToday()}.xlsx`
-    );
+    if (!window.ExcelJS) throw new Error("ExcelJS failed to load.");
+    return window.ExcelJS;
 }
 
-$("exportButton").addEventListener("click", exportAttendance);
+$("exportButton").addEventListener("click", async () => {
+    const records = getFilteredAttendance();
+    const button = $("exportButton");
 
-/* REFRESH */
+    if (!records.length) {
+        setMessage("reportMessage", "No records to export.", "error");
+        return;
+    }
 
-$("refreshAllButton").addEventListener("click", async () => {
-    const button = $("refreshAllButton");
-
-    setButtonLoading(button, true, "Refreshing...");
+    button.disabled = true;
+    button.textContent = "Preparing Excel...";
 
     try {
-        await loadDashboard();
+        const ExcelJS = await loadExcelJS();
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("Attendance Report");
 
-        showMessage(
-            "operativeMessage",
-            "Portal data refreshed successfully.",
+        worksheet.columns = [
+            { header: "No.", key: "number", width: 8 },
+            { header: "Operative", key: "operative", width: 32 },
+            { header: "Unit", key: "unit", width: 30 },
+            { header: "Programme", key: "programme", width: 42 },
+            { header: "Programme Date", key: "programmeDate", width: 20 },
+            { header: "Attendance Time", key: "attendanceTime", width: 25 },
+            { header: "Method", key: "method", width: 15 }
+        ];
+
+        worksheet.insertRow(1, [
+            "FLAMING SECURITY — OPERATIVE ATTENDANCE REPORT"
+        ]);
+        worksheet.mergeCells("A1:G1");
+
+        worksheet.getCell("A1").font = { bold: true, size: 16 };
+        worksheet.getCell("A1").alignment = { horizontal: "center" };
+
+        worksheet.getRow(2).values = [
+            "No.", "Operative", "Unit", "Programme",
+            "Programme Date", "Attendance Time", "Method"
+        ];
+        worksheet.getRow(2).font = { bold: true };
+
+        records.forEach((record, index) => {
+            worksheet.addRow({
+                number: index + 1,
+                operative: record.operatives?.full_name || "Unknown operative",
+                unit: record.operatives?.units?.name || "Unknown unit",
+                programme: record.programmes?.name || "Unknown programme",
+                programmeDate: record.programmes?.programme_date || "",
+                attendanceTime: record.attendance_time
+                    ? new Date(record.attendance_time).toLocaleString()
+                    : "",
+                method: record.marking_method || "N/A"
+            });
+        });
+
+        worksheet.autoFilter = {
+            from: "A2",
+            to: "G" + (records.length + 2)
+        };
+        worksheet.views = [{ state: "frozen", ySplit: 2 }];
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Flaming_Security_Attendance_Report.xlsx";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        setMessage("reportMessage", `Excel report downloaded: ${records.length} records.`, "success");
+
+    } catch (error) {
+        console.error("Excel export error:", error);
+        setMessage("reportMessage", "Excel export failed. Check your internet connection.", "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Export Excel";
+    }
+});
+
+// ================================================
+// LOST AND FOUND MANAGEMENT
+// ================================================
+
+let allLostFoundReports = [];
+let selectedLostFoundReport = null;
+let lostFoundLoaded = false;
+
+const lostFoundCategoryLabels = {
+    lost_item: "Lost item",
+    found_item: "Found item",
+    missing_person_child: "Missing person / child",
+    missing_parent: "Missing parent"
+};
+
+const lostFoundStatusLabels = {
+    pending: "Pending",
+    under_review: "Under review",
+    published: "Published",
+    found: "Found",
+    returned: "Returned",
+    reunited: "Reunited",
+    closed: "Closed",
+    rejected: "Rejected"
+};
+
+function lfDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+function lfValue(value) {
+    return value === null || value === undefined || value === ""
+        ? "—"
+        : String(value);
+}
+
+function getLostFoundSubject(report) {
+    return report.subject_name || report.item_name || "Not specified";
+}
+
+function getLostFoundLocation(report) {
+    return report.lost_location ||
+        report.last_seen_location ||
+        report.found_location ||
+        "Not specified";
+}
+
+function getFilteredLostFoundReports() {
+    const query = ($("lfSearch").value || "").trim().toLowerCase();
+    const category = $("lfCategoryFilter").value;
+    const status = $("lfStatusFilter").value;
+
+    return allLostFoundReports.filter(report => {
+        if (category && report.category !== category) return false;
+        if (status && report.status !== status) return false;
+        if (!query) return true;
+
+        const searchable = [
+            report.reference_number,
+            report.subject_name,
+            report.item_name,
+            report.reporter_name,
+            report.reporter_phone,
+            report.reporter_email,
+            report.last_seen_location,
+            report.lost_location,
+            report.found_location
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query);
+    });
+}
+
+function updateLostFoundStats() {
+    $("lfTotalCount").textContent = allLostFoundReports.length;
+
+    $("lfPendingCount").textContent = allLostFoundReports.filter(report =>
+        ["pending", "under_review"].includes(report.status)
+    ).length;
+
+    $("lfResolvedCount").textContent = allLostFoundReports.filter(report =>
+        ["found", "returned", "reunited", "closed"].includes(report.status)
+    ).length;
+}
+
+function renderLostFoundReports() {
+    const tbody = $("lostFoundTable");
+    const records = getFilteredLostFoundReports();
+
+    updateLostFoundStats();
+
+    if (!records.length) {
+        tbody.innerHTML =
+            '<tr><td colspan="7" class="lf-empty">No reports match these filters.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = records.map(report => {
+        const status = report.status || "pending";
+
+        return `
+            <tr>
+                <td><strong>${escapeHTML(lfValue(report.reference_number))}</strong></td>
+                <td>${escapeHTML(lostFoundCategoryLabels[report.category] || report.category || "—")}</td>
+                <td>${escapeHTML(getLostFoundSubject(report))}</td>
+                <td>${escapeHTML(getLostFoundLocation(report))}</td>
+                <td>${escapeHTML(lfDate(report.created_at))}</td>
+                <td><span class="status-badge ${status === "pending" || status === "under_review" ? "status-pending" : status === "rejected" ? "status-rejected" : "status-approved"}">${escapeHTML(lostFoundStatusLabels[status] || status)}</span></td>
+                <td><button class="lf-view-button" type="button" data-lf-view="${escapeHTML(report.id)}">View report</button></td>
+            </tr>`;
+    }).join("");
+}
+
+async function loadLostFoundReports() {
+    setMessage("lostFoundMessage", "Loading reports...");
+    $("refreshLostFound").disabled = true;
+
+    try {
+        const { data, error } = await db
+            .from("lost_found_reports")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        allLostFoundReports = data || [];
+        lostFoundLoaded = true;
+
+        renderLostFoundReports();
+
+        setMessage(
+            "lostFoundMessage",
+            `${allLostFoundReports.length} report(s) loaded.`,
             "success"
         );
 
     } catch (error) {
-        console.error("Refresh error:", error);
+        console.error("Lost & Found load error:", error);
 
+        setMessage(
+            "lostFoundMessage",
+            error.message || "Could not load Lost & Found reports. Check administrator access and table policies.",
+            "error"
+        );
     } finally {
-        setButtonLoading(button, false);
+        $("refreshLostFound").disabled = false;
+    }
+}
+async function openLostFoundReport(reportId) {
+    const report = allLostFoundReports.find(
+        item => String(item.id) === String(reportId)
+    );
+
+    if (!report) return;
+
+    selectedLostFoundReport = report;
+
+    $("lfDetailHeading").textContent =
+        `Report ${lfValue(report.reference_number)}`;
+
+    const details = [
+        ["Report type", lostFoundCategoryLabels[report.category] || report.category],
+        ["Status", lostFoundStatusLabels[report.status] || report.status],
+        ["Subject / item", getLostFoundSubject(report)],
+        ["Item type", report.item_type],
+        ["Brand", report.item_brand],
+        ["Colour", report.item_color],
+        ["Identifying marks", report.identifying_marks],
+        ["Age", report.subject_age],
+        ["Gender", report.gender],
+        ["Physical appearance", report.physical_description],
+        ["Clothing", report.clothing_description],
+        ["Description", report.description],
+        ["Last seen / lost location", report.last_seen_location || report.lost_location],
+        ["Last seen / lost date", lfDate(report.last_seen_date || report.lost_date)],
+        ["Found location", report.found_location],
+        ["Found date", lfDate(report.found_date)],
+        ["Reporter", report.reporter_name],
+        ["Reporter phone", report.reporter_phone],
+        ["Reporter email", report.reporter_email],
+        ["Relationship to person", report.relationship_to_person],
+        ["Submitted", lfDate(report.created_at)],
+        ["Internal notes", report.admin_notes]
+    ];
+
+    $("lfDetailContent").innerHTML = details.map(([label, value]) => `
+        <div class="lf-detail-item">
+            <small>${escapeHTML(label)}</small>
+            <p>${escapeHTML(lfValue(value))}</p>
+        </div>
+    `).join("");
+    const photoContainer = document.createElement("div");
+photoContainer.className = "lf-detail-item";
+photoContainer.innerHTML = `
+    <small>Report Photo</small>
+    <p>Loading private photo...</p>
+`;
+
+$("lfDetailContent").appendChild(photoContainer);
+
+if (report.photo_public_id) {
+    try {
+        const { data: sessionData } = await db.auth.getSession();
+        const token = sessionData?.session?.access_token;
+
+        if (!token) throw new Error("Admin session expired.");
+
+        const response = await fetch(
+            `${SUPABASE_URL}/functions/v1/get-lost-found-photo`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    report_id: String(report.id)
+                })
+            }
+        );
+
+       if (!response.ok) {
+    const errorDetails = await response.text();
+    console.error("Photo server response:", response.status, errorDetails);
+    throw new Error("Unable to load private photo.");
+}
+
+        const imageBlob = await response.blob();
+        const imageUrl = URL.createObjectURL(imageBlob);
+
+        photoContainer.innerHTML = `
+            <small>Report Photo</small>
+            <img
+                src="${imageUrl}"
+                alt="Lost and Found report photo"
+                style="max-width:100%; max-height:320px; object-fit:contain; border-radius:10px; margin-top:10px;"
+            >
+        `;
+    } catch (error) {
+        photoContainer.innerHTML = `
+            <small>Report Photo</small>
+            <p>Photo could not be loaded.</p>
+        `;
+       console.error("Lost & Found photo error:", error);
+    }
+} else {
+    photoContainer.innerHTML = `
+        <small>Report Photo</small>
+        <p>No photo attached.</p>
+    `;
+}
+
+    $("lfDetailStatus").value = report.status || "pending";
+    $("lfAdminNotes").value = report.admin_notes || "";
+
+    setMessage("lfDetailMessage", "");
+
+    $("lfDetailsPanel").hidden = false;
+    $("lfDetailsPanel").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+$("lostFoundTable").addEventListener("click", event => {
+    const button = event.target.closest("[data-lf-view]");
+    if (button) openLostFoundReport(button.dataset.lfView);
+});
+
+$("lfSearch").addEventListener("input", renderLostFoundReports);
+$("lfCategoryFilter").addEventListener("change", renderLostFoundReports);
+$("lfStatusFilter").addEventListener("change", renderLostFoundReports);
+$("refreshLostFound").addEventListener("click", loadLostFoundReports);
+
+$("saveLostFoundUpdate").addEventListener("click", async () => {
+    if (!selectedLostFoundReport) return;
+
+    const button = $("saveLostFoundUpdate");
+    button.disabled = true;
+
+    setMessage("lfDetailMessage", "Saving update...");
+
+    try {
+        const updates = {
+            status: $("lfDetailStatus").value,
+            admin_notes: $("lfAdminNotes").value.trim() || null,
+            reviewed_by: currentUser?.id || null,
+            reviewed_at: new Date().toISOString()
+        };
+
+        if (["found", "returned", "reunited", "closed"].includes(updates.status)) {
+            updates.resolved_at = new Date().toISOString();
+        } else {
+            updates.resolved_at = null;
+        }
+
+        const { data, error } = await db
+            .from("lost_found_reports")
+            .update(updates)
+            .eq("id", selectedLostFoundReport.id)
+            .select("*")
+            .single();
+
+        if (error) throw error;
+
+        selectedLostFoundReport = data;
+
+        const index = allLostFoundReports.findIndex(report =>
+            report.id === data.id
+        );
+
+        if (index !== -1) allLostFoundReports[index] = data;
+
+        openLostFoundReport(data.id);
+        renderLostFoundReports();
+
+        setMessage("lfDetailMessage", "Report updated successfully.", "success");
+
+    } catch (error) {
+        console.error("Lost & Found update error:", error);
+
+        setMessage(
+            "lfDetailMessage",
+            error.message || "Could not save this report update.",
+            "error"
+        );
+    } finally {
+        button.disabled = false;
+    }
+});
+$("exportLostFound").addEventListener("click", async () => {
+    const button = $("exportLostFound");
+    const records = getFilteredLostFoundReports();
+
+    if (!records.length) {
+        setMessage(
+            "lostFoundMessage",
+            "There are no reports to export for the current filters.",
+            "error"
+        );
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        const ExcelJS = await loadExcelJS();
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet("Lost and Found Reports");
+
+        sheet.columns = [
+            { header: "Reference", key: "reference", width: 20 },
+            { header: "Report Type", key: "category", width: 24 },
+            { header: "Subject / Item", key: "subject", width: 28 },
+            { header: "Item Type", key: "itemType", width: 18 },
+            { header: "Brand", key: "brand", width: 18 },
+            { header: "Colour", key: "colour", width: 15 },
+            { header: "Description", key: "description", width: 40 },
+            { header: "Location", key: "location", width: 30 },
+            { header: "Report Date", key: "reportDate", width: 22 },
+            { header: "Reporter", key: "reporter", width: 25 },
+            { header: "Reporter Phone", key: "phone", width: 18 },
+            { header: "Reporter Email", key: "email", width: 28 },
+            { header: "Relationship", key: "relationship", width: 20 },
+            { header: "Status", key: "status", width: 18 },
+            { header: "Admin Notes", key: "notes", width: 40 },
+            { header: "Submitted", key: "created", width: 22 }
+        ];
+
+        records.forEach(report => {
+            sheet.addRow({
+                reference: report.reference_number || "",
+                category: lostFoundCategoryLabels[report.category] || report.category || "",
+                subject: getLostFoundSubject(report),
+                itemType: report.item_type || "",
+                brand: report.item_brand || "",
+                colour: report.item_color || "",
+                description: report.description || report.physical_description || "",
+                location: getLostFoundLocation(report),
+                reportDate: report.lost_date || report.last_seen_date || report.found_date || "",
+                reporter: report.reporter_name || "",
+                phone: report.reporter_phone || "",
+                email: report.reporter_email || "",
+                relationship: report.relationship_to_person || "",
+                status: lostFoundStatusLabels[report.status] || report.status || "",
+                notes: report.admin_notes || "",
+                created: report.created_at || ""
+            });
+        });
+
+        sheet.getRow(1).font = {
+            bold: true,
+            color: { argb: "FFFFFFFF" }
+        };
+
+        sheet.getRow(1).fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF263047" }
+        };
+
+        sheet.views = [{ state: "frozen", ySplit: 1 }];
+
+        const buffer = await workbook.xlsx.writeBuffer();
+
+        const blob = new Blob([buffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Flaming_Security_Lost_and_Found_Reports.xlsx";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        setMessage(
+            "lostFoundMessage",
+            `Excel report downloaded: ${records.length} record(s).`,
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Lost & Found Excel export error:", error);
+
+        setMessage(
+            "lostFoundMessage",
+            "Excel export failed. Check your connection and try again.",
+            "error"
+        );
+    } finally {
+        button.disabled = false;
+    }
+});
+// ================================================
+// REFRESH
+// ================================================
+
+$("refreshOperatives").addEventListener("click", loadOperatives);
+
+$("refreshAllButton").addEventListener("click", async () => {
+    $("refreshAllButton").disabled = true;
+
+    try {
+        await loadAllData();
+        await loadLostFoundReports();
+    } finally {
+        $("refreshAllButton").disabled = false;
     }
 });
 
-/* START */
+// ================================================
+// INITIALIZE AND RESTORE SESSION
+// ================================================
+
+window.addEventListener("beforeunload", () => {
+    if (scannerRunning && scanner) {
+        scanner.stop().catch(() => {});
+    }
+});
+
+async function initialize() {
+    $("startScanner").disabled = true;
+    $("stopScanner").disabled = true;
+
+    try {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) {
+            showLogin("Could not check your session. Please sign in.");
+            return;
+        }
+
+        if (data.session) {
+            await verifyAdmin();
+        } else {
+            showLogin();
+        }
+
+    } catch (error) {
+        console.error("Portal initialization error:", error);
+        showLogin("Unable to connect. Check your internet connection.");
+    }
+}
 
 initialize();
-
 </script>
 
 </body>
