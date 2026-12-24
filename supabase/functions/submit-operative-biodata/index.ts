@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const allowedOrigins = [
   "https://flamingsecurity.com",
   "https://www.flamingsecurity.com",
+   "https://flamingsecurity.com.ng",
+   "https://www.flamingsecurity.com.ng",
   "https://security-website-jynx-biodata-expan-flax.vercel.app",
   "https://security-website-fawn.vercel.app",
 ];
